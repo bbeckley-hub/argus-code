@@ -1,117 +1,63 @@
-# SAURUS
+# SAURUS — source release
 
-**Staphylococcus aureus Unified Resource for Universal Surveillance** — a
-browsable database of 134,160 typed *S. aureus* genomes (MLST, spa, SCCmec,
-capsule, agr) with gene content (AMR, VFDB, plasmid replicons), metadata,
-geography, and lineages, served at the SAURUS website and bundled for the
-`saurus-cli` command-line tool.
+Staphylococcus aureus Unified Resource for Universal Surveillance:
+the complete pipeline state behind the live SAURUS site, shipped as a
+checkpoint release. Every large file is a `.gz` seed; clone, restore,
+regenerate — or type new genomes and extend it.
 
-- Data release: **v1.1.0** — https://doi.org/10.5281/zenodo.24568725
-- CLI: **saurus-cli v0.4.0** (`saurus://master`, checksum-enforced install)
-- Typing pipeline: StaphScope 2.1.0 (Beckley & Amarh, BMC Genomics 2026)
+## Start here
 
-This repository is the **source code** for the website and its complete
-generation pipeline. Everything published is regenerable from this repo;
-where an input cannot be published, the relevant README says so explicitly
-and documents how the data was produced.
+| You want to... | Read first |
+|---|---|
+| Regenerate the site exactly as shipped | merged/README.md |
+| Type new genomes on an HPC and add a batch | HPC_scripts/README.md |
+| Find which script to rerun when a number is off | scripts/README.md |
+| Understand the shipped batches | batches/README.md |
+| Edit or redeploy the site | docs/README.md |
 
----
+## Repo map
 
-## Repository map — start here
+    HPC_scripts/   typing lane: download + StaphScope 2.1.0 (PBS/Torque)
+    batches/       14 checkpoint batches, .tsv.gz seeds (134,160 genomes)
+    merged/        merged tables (.gz seeds) + all site generators
+    scripts/       pipeline in locked order + restore_seeds.sh
+    docs/          the generated site (GitHub Pages root)
+    images/        banner
 
-| Directory | Read | Status |
-|---|---|---|
-| **`HPC_scripts/`** | **`HPC_scripts/README.md`** ← **START HERE** | genome acquisition + HPC typing lane; all scripts ship and run as-is |
-| `batches/` | `batches/README.md` | documentation-only — landing zone for HPC results; data files are never committed |
-| `scripts/` | `scripts/README.md` | local pipeline: merge → site regen → gzip → bulk zip, plus the gene-table rebuild chain |
-| `merged/` | `merged/README.md` | runtime directory: generators, seed TSVs, static Shelenkov inputs |
-| `docs/` | `docs/README.md` | the generated website (GitHub Pages) |
+## Two quick paths
 
----
+Fresh regeneration of the shipped state:
 
-## The two lanes, in one picture
+    bash scripts/restore_seeds.sh
+    bash scripts/Regenerate_all.sh ~/saurus/merged
+    # or step-by-step: 01_merge_modules.sh -> gen_all.sh ->
+    # Regenerate_gzipped.sh -> rebuild_bulk_zip.sh
 
-    HPC LANE (HPC_scripts/)                      LOCAL LANE (scripts/)
-    ─────────────────────────                    ─────────────────────────
-    accessions.txt                                 batches/batch_10K..140K/
-      │ split_accessions.sh                              │
-      ▼                                                  ▼
-    batch_NK_accessions.txt                    01_merge_modules.sh
-      │ download_all.sh (nohup)                        │  merged/*_all.tsv
-      ▼                                                ▼
-    batch_NK/fasta/*.fna                       gen_all.sh ──▶ docs/ (site)
-      │ submit_all_batches.sh (qsub)                   │
-      ▼                                                ▼
-    StaphScope 2.1.0 per batch                 Regenerate_gzipped.sh
-      │ harvest_batch.sh                               ▼
-      ▼                                          rebuild_bulk_zip.sh
-    *_summaries.tar.gz ──scp──▶  finalize_batch.sh ──▶ downloads.html + zip
-                                 (extract + .fna re-suffix)
+Adding new genomes:
 
-Gene content (AMR/VFDB/plasmid) does **not** come from the HPC: it is
-rebuilt from the static Shelenkov et al. (2025) tables in `merged/` via the
-chain documented in `scripts/README.md` — `rebuild_gene_long_table.py` →
-`curate_gene_tables.py` — with a validation gate that refuses wrong
-rebuilds. Those static inputs never change.
+    HPC_scripts lane -> batches/batch_new/ -> 01_merge_modules.sh ->
+    metadata lane (new accessions only) -> Regenerate_all.sh
 
----
+## Provenance and honesty
 
-## Quick path for co-maintainers
+- Typing: StaphScope 2.1.0, Singularity 3.6.4, PBS/Torque.
+- Gene annotations: Shelenkov et al. (2025), keyed by GCA accessions;
+  static inputs, never regenerated.
+- The CLI master table (mrsa_all.tsv) is built by saurus-cli v0.4.0 and
+  copied back into merged/ for packaging (two-lane model).
+- Gene-page search vocabulary derives from the curated freq tables
+  (174/26/177) at build time; an unmatched-gene warning is a tripwire
+  and should never appear.
+- Exported accession lists are not independently validated against
+  published studies; treat them as retrievals from the underlying
+  accessions, not as curated epidemiological sets.
+- Headline counts: 134,160 typed genomes; 174/26/177 curated genes
+  (351,692/1,136,550/224,924 rows); MRSA 80,220-80,224 depending on
+  definition; 133 countries plotted; SRA 22,322 (16.6%).
 
-1. **Read `HPC_scripts/README.md`** and copy that directory to the HPC.
-2. On the HPC: `split_accessions.sh` → `download_all.sh` (nohup) →
-   `submit_all_batches.sh` (nohup) → `harvest_batch.sh` per finished batch.
-3. Copy each `*_summaries.tar.gz` back and run
-   `HPC_scripts/finalize_batch.sh <tarball> <batch>` — this extracts into
-   `batches/batch_NK/` and applies the mandatory `.fna` re-suffix.
-4. **Read `scripts/README.md`** and run, in order:
-   `01_merge_modules.sh` → `gen_all.sh` → `Regenerate_gzipped.sh` →
-   `rebuild_bulk_zip.sh`.
-5. Verify the checkpoints printed in each README (merge must report
-   134,160 / 134,160 / 0 per module; downloads must report the v1.1.0 gene
-   rows; the docs/data tripwire in `docs/README.md` catches stale tables).
-6. Test locally: `cd docs && python3 -m http.server 8000`.
+## Citation
 
-Only when the genome set itself changes do you need the metadata lane
-(`fetch_biosample_meta.py` → `reparse_metadata.py` →
-`fetch_sra_accessions.py --resume --rewrite-metadata`) and the gene rebuild
-chain — both documented in `scripts/README.md`.
-
----
-
-## When something breaks
-
-Each README ends with a troubleshooting table. The two most common:
-
-- merge counts ≠ 134,160/134,160/0 → a batch is partial or skipped the
-  `.fna` re-suffix → rerun `finalize_batch.sh` on that batch
-  (`batches/README.md`).
-- gene pages show 13,978 / 90,202 / 83,921 or downloads shows
-  1,048,575 VFDB rows → stale pre-v1.1.0 gene tables → gene rebuild chain
-  (`scripts/README.md`). Never accept the Excel-capped 1,048,575.
-
-A page's numbers are stale but the data is fine → rerun `gen_all.sh`; a
-nav looks wrong → `fix_nav.py` (it is the authoritative 18-link rewriter
-and must run last).
-
-## Honest-reproducibility notes
-
-- The Shelenkov gene-annotation tables are static inputs, keyed by GCA;
-  they are never regenerated. Typing queries prefer GCF, then GCA.
-- `mrsa_all.tsv` (the 134,273-row master) is built by
-  `build_master_tsv.py` in the saurus-cli repository and copied here as a
-  packaging seed; the MRSA *page* merges the six modules in memory.
-- Exported accession lists from the website cannot be validated against
-  the published studies they derive from; they are exactly the filtered
-  rows shown.
-- Some batch-handling helpers used during the original build are retained
-  for reference and pruned at release time (listed in `merged/README.md`
-  §8 and `scripts/README.md`).
-
-## Citation, license, contact
-
-Data: Beckley, B. (2026). SAURUS data release v1.1.0 [Dataset]. Zenodo.
-https://doi.org/10.5281/zenodo.24568725 · Software: saurus-cli v0.4.0 ·
-Typing: StaphScope (doi:10.1186/s12864-026-12609-x) · MIT License ·
-Brown Beckley, University of Ghana Medical School ·
-brownbeckley94@gmail.com
+Beckley B, Amarh V. StaphScope. BMC Genomics. 2026;27:261.
+doi:10.1186/s12864-026-12609-x
+Gene data: Shelenkov A, Mikhailova Y. BMC Genomic Data (2025).
+Data bundle: doi:10.5281/zenodo.24568725 (saurus-data v1.1.0)
