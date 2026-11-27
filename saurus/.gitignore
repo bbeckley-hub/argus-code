@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+merged/*.tsv
+merged/sa_table_*.txt
+merged/sra_accessions.tsv
+merged/cc_analysis.json
+batches/batch_*/*.tsv
+docs/pages/data/*_genomes.*.json
+docs/data/geography_genomes.*.json
+docs/data/saurus_data_all.zip

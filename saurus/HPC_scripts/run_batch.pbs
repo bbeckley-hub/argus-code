@@ -1,0 +1,48 @@
+#!/bin/bash
+#PBS -N staphscope_batch
+#PBS -l nodes=1:ppn=32
+#PBS -l mem=100gb
+#PBS -l walltime=240:00:00
+#PBS -j oe
+
+module load containers/singularity/3.6.4
+
+WORKDIR=/home/bbeckley/Brown/s_aureus_10k
+SIF=/home/bbeckley/Brown/staphscope_2.1.0.sif
+
+if [ -z "${BATCH:-}" ]; then
+    echo "ERROR: submit with: qsub -v BATCH=batch_10K run_batch.pbs" >&2
+    exit 1
+fi
+
+cd "$WORKDIR"
+export SINGULARITY_CACHEDIR="$WORKDIR/.singularity"
+mkdir -p "$SINGULARITY_CACHEDIR" logs
+
+if [ ! -d "$BATCH/fasta" ]; then
+    echo "ERROR: $BATCH/fasta not found in $WORKDIR" >&2
+    exit 1
+fi
+
+echo "=== StaphScope 2.1.0 | $BATCH | job ${PBS_JOBID} on $(hostname) ==="
+date
+nproc
+free -h
+lfs quota -h -u $USER /home | tail -1
+
+singularity run \
+  --bind "$WORKDIR:/data" \
+  "$SIF" \
+  -i "/data/$BATCH/fasta/*.fna" \
+  -o "/data/$BATCH/results" \
+  --report-level summary \
+  --skip-amr \
+  --skip-abricate \
+  --skip-mge \
+  --skip-visualization
+
+echo "=== Done $BATCH ==="
+date
+du -sh "$BATCH/results"
+find "$BATCH/results" -type f -name "*summary*.tsv" | wc -l
+echo "Harvest next: bash harvest_batch.sh $BATCH/results $BATCH"
