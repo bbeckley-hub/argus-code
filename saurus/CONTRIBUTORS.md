@@ -1,1 +1,0 @@
-Contributors credits doc
