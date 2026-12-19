@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCCmec Typing — SAURUS</title>
+<style>
+
+:root {
+    --gold: #d4af37;
+    --navy: #0a1628;
+    --accent: #f59e0b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.saurus-nav {
+    background: var(--navy);
+    color: white;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.saurus-nav .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; flex-shrink: 0; }
+.saurus-nav .brand-emoji { font-size: 5.6em; line-height: 1; flex-shrink: 0; }
+.saurus-nav .brand-text { display: flex; flex-direction: column; gap: 3px; }
+.saurus-nav .brand-name { font-weight: 800; font-size: 3.45em; letter-spacing: 1px; color: var(--gold); line-height: 1; }
+.saurus-nav .brand-tagline { font-size: 1.0em; font-weight: 400; color: #94a3b8; line-height: 1.15; max-width: 520px; }
+.saurus-nav .links { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+.saurus-nav .links a {
+    color: #cbd5e1; text-decoration: none; padding: 6px 10px;
+    border-radius: 6px; font-size: 0.85em; font-weight: 500;
+    transition: all 0.15s; white-space: nowrap;
+}
+.saurus-nav .links a:hover { background: rgba(255,255,255,0.08); color: white; }
+.saurus-nav .links a.active { background: var(--gold); color: var(--navy); font-weight: 600; }
+
+.page-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e293b 100%);
+    color: white; padding: 40px 32px 32px;
+}
+.page-header h1 { font-size: 2.2em; margin-bottom: 6px; font-weight: 700; }
+.page-header .subtitle { color: #94a3b8; font-size: 1.05em; margin-bottom: 24px; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; max-width: 1400px; }
+.stat-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 16px 18px; backdrop-filter: blur(8px);
+}
+.stat-card .value { font-size: 1.9em; font-weight: 800; color: var(--gold); line-height: 1.1; }
+.stat-card .label { font-size: 0.82em; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+main { max-width: 1400px; margin: 0 auto; padding: 28px 32px 60px; }
+
+.howto {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden;
+}
+.howto summary {
+    cursor: pointer; padding: 12px 20px; font-weight: 700; font-size: 0.92em;
+    color: var(--text); user-select: none; list-style: none;
+    display: flex; align-items: center; gap: 8px;
+}
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary::after {
+    content: '▸'; margin-left: auto; color: var(--muted);
+    transition: transform 0.15s; font-size: 1.1em;
+}
+.howto[open] summary::after { transform: rotate(90deg); }
+.howto summary:hover { color: var(--accent); }
+.howto-body {
+    padding: 4px 20px 16px; font-size: 0.9em; color: #334155;
+    border-top: 1px solid var(--border);
+}
+.howto-body ul { margin: 10px 0 4px; padding-left: 20px; }
+.howto-body li { margin-bottom: 6px; }
+.howto-body code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 0.95em; }
+
+/* ---------- Tab strip ---------- */
+.tabs {
+    display: flex; gap: 6px; margin-bottom: 18px;
+    background: var(--card); padding: 8px;
+    border-radius: 12px; border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    width: fit-content;
+}
+.tab-btn {
+    padding: 10px 22px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted);
+    font-size: 0.92em; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    font-family: inherit;
+}
+.tab-btn:hover { background: #f1f5f9; color: var(--text); }
+.tab-btn.active { background: var(--accent); color: white; box-shadow: 0 3px 10px #f59e0b55; }
+
+/* ---------- Controls ---------- */
+.controls {
+    background: var(--card); border-radius: 12px; padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.search-wrapper { position: relative; flex: 1; min-width: 260px; }
+.search-wrapper input {
+    width: 100%; padding: 10px 14px 10px 40px;
+    border: 2px solid var(--border); border-radius: 8px;
+    font-size: 0.95em; font-family: inherit; outline: none;
+    transition: border 0.15s;
+}
+.search-wrapper input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #f59e0b22; }
+.search-wrapper::before {
+    content: '🔍'; position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%); font-size: 14px; opacity: 0.6;
+}
+.search-hint { font-size: 0.72em; color: var(--muted); margin-top: 4px; padding-left: 4px; }
+.search-hint code { background: #f1f5f9; padding: 1px 5px; border-radius: 3px; }
+
+.filter-label {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: 0.78em; color: var(--muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.3px;
+}
+.filter-select {
+    padding: 9px 12px; border: 2px solid var(--border); border-radius: 8px;
+    background: white; font-size: 0.9em; font-family: inherit;
+    color: var(--text); min-width: 130px; cursor: pointer; outline: none;
+    transition: border 0.15s;
+}
+.filter-select:focus { border-color: var(--accent); }
+.filter-datalist { cursor: text; }
+.filter-datalist::placeholder { color: #94a3b8; font-style: italic; }
+.filter-year { min-width: 100px; }
+.filter-year::placeholder { color: #94a3b8; }
+
+.loading-banner {
+    display: flex; align-items: center; gap: 10px;
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    border-radius: 10px; padding: 12px 18px; margin-bottom: 14px;
+    font-size: 0.9em; font-weight: 600;
+}
+.loading-banner .load-emoji { animation: loadpulse 1s ease-in-out infinite; }
+@keyframes loadpulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+.loading-banner .load-progress { color: #d97706; font-weight: 700; }
+.loading-banner.done { display: none; }
+.loading-banner.error {
+    background: #fef2f2; border-color: #fecaca; color: #b91c1c;
+}
+.loading-cell { text-align: center; color: var(--muted); padding: 40px 20px !important; font-style: italic; }
+
+/* Column toggle */
+.col-toggle-wrap { position: relative; }
+.col-toggle-btn {
+    padding: 9px 14px; border: 2px solid var(--border); border-radius: 8px;
+    background: white; font-family: inherit; font-size: 0.88em; font-weight: 700;
+    color: var(--muted); cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+}
+.col-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+.col-panel {
+    position: absolute; right: 0; top: calc(100% + 6px);
+    background: white; border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 10px 14px; min-width: 220px; max-height: 320px; overflow-y: auto;
+    z-index: 50; display: none;
+}
+.col-panel.open { display: block; }
+.col-panel label {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 4px; font-size: 0.88em; color: var(--text);
+    cursor: pointer; border-radius: 4px;
+}
+.col-panel label:hover { background: #f8fafc; }
+.col-panel input[type=checkbox] { cursor: pointer; }
+.col-panel-actions {
+    display: flex; gap: 8px; margin-bottom: 8px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+.col-panel-actions button {
+    flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: white; font-family: inherit; font-size: 0.82em; font-weight: 700;
+    color: var(--text); cursor: pointer;
+}
+.col-panel-actions button:hover {
+    border-color: var(--accent); color: var(--accent);
+}
+
+/* Export bar */
+.export-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.scope-select {
+    padding: 8px 12px; border: 2px solid var(--border); border-radius: 8px;
+    background: white; font-size: 0.88em; font-family: inherit;
+    cursor: pointer; font-weight: 600; color: var(--muted);
+}
+.export-btn {
+    padding: 9px 16px; border: none; border-radius: 8px;
+    font-size: 0.88em; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; color: white; background: var(--accent); font-family: inherit;
+}
+.export-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px #f59e0b55; }
+.export-btn.secondary { background: #64748b; }
+.sel-counter {
+    padding: 6px 12px; background: #fef3c7; color: #92400e;
+    border-radius: 20px; font-size: 0.82em; font-weight: 700; white-space: nowrap;
+}
+
+/* ---------- Table ---------- */
+.table-wrap {
+    background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+    overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.table-scroll { max-height: 70vh; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+thead th {
+    background: #f1f5f9; padding: 12px 14px; text-align: left;
+    font-weight: 700; color: #334155; font-size: 0.85em;
+    text-transform: uppercase; letter-spacing: 0.3px;
+    position: sticky; top: 0; z-index: 5;
+    cursor: pointer; user-select: none;
+    border-bottom: 2px solid var(--border); white-space: nowrap;
+}
+thead th:hover { background: #e2e8f0; }
+thead th.sortable::after { content: ' ⇅'; opacity: 0.35; font-size: 0.85em; }
+thead th.sorted-asc::after { content: ' ▲'; opacity: 1; color: var(--accent); }
+thead th.sorted-desc::after { content: ' ▼'; opacity: 1; color: var(--accent); }
+thead th.checkbox-col, tbody td.checkbox-col { width: 40px; text-align: center; padding: 8px; }
+tbody td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+tbody tr:hover td { background: #f8fafc; }
+tbody tr.selected td { background: #fef3c7 !important; }
+
+/* MRSA pills */
+.mrsa-pill { display: inline-block; padding: 3px 12px; border-radius: 12px; font-weight: 800; font-size: 0.82em; letter-spacing: 0.3px; }
+.mrsa-positive { background: #fee2e2; color: #991b1b; }
+.mrsa-negative { background: #dbeafe; color: #1e40af; }
+.mrsa-unknown  { background: #f1f5f9; color: #64748b; font-style: italic; font-weight: 600; }
+
+/* SCCmec type pills */
+.sccmec-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-weight: 700; font-size: 0.82em;
+    font-family: 'SF Mono', Monaco, monospace;
+    white-space: nowrap;
+}
+.sccmec-I    { background: #dbeafe; color: #1e40af; }
+.sccmec-II   { background: #d1fae5; color: #065f46; }
+.sccmec-III  { background: #fef3c7; color: #92400e; }
+.sccmec-IV   { background: #fee2e2; color: #991b1b; }
+.sccmec-V    { background: #f3e8ff; color: #6b21a8; }
+.sccmec-VI   { background: #ccfbf1; color: #115e59; }
+.sccmec-VII  { background: #fce7f3; color: #9f1239; }
+.sccmec-VIII { background: #ffedd5; color: #9a3412; }
+.sccmec-X    { background: #f1f5f9; color: #475569; }
+.sccmec-NA   { color: #94a3b8; font-style: italic; font-size: 0.9em; }
+
+/* Subtype pill */
+.subtype-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    background: #ffedd5; color: #9a3412;
+    font-weight: 700; font-size: 0.85em;
+    font-family: 'SF Mono', Monaco, monospace;
+}
+.subtype-NA { color: #94a3b8; font-style: italic; }
+
+/* Agreement pill */
+.agree-pill { display: inline-block; padding: 3px 12px; border-radius: 12px; font-weight: 700; font-size: 0.82em; }
+.agree-yes     { background: #d1fae5; color: #065f46; }
+.agree-no      { background: #fee2e2; color: #991b1b; }
+.agree-partial { background: #fef3c7; color: #92400e; }
+.agree-none    { background: #f1f5f9; color: #64748b; font-style: italic; font-weight: 600; }
+
+/* Continent pill */
+.continent-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    background: #e0f2fe; color: #0369a1;
+    font-weight: 600; font-size: 0.85em;
+}
+
+/* Confidence */
+.conf-high { color: #15803d; font-weight: 700; }
+.conf-med  { color: #b45309; font-weight: 700; }
+.conf-low  { color: #b91c1c; font-weight: 700; }
+
+/* Mono small */
+.mono-field {
+    font-family: 'SF Mono', Monaco, monospace;
+    font-size: 0.85em; color: #475569;
+}
+.dim { color: #94a3b8; font-style: italic; }
+
+/* Genes expander */
+.genes-expander { font-size: 0.85em; }
+.genes-expander summary {
+    cursor: pointer; color: var(--accent); font-weight: 700;
+    padding: 2px 10px; background: #fef3c7; border-radius: 6px;
+    display: inline-block; list-style: none;
+}
+.genes-expander summary::-webkit-details-marker { display: none; }
+.genes-expander summary::before { content: '▸ '; }
+.genes-expander[open] summary::before { content: '▾ '; }
+.genes-expander .gene-tags {
+    margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px;
+    max-width: 400px; max-height: 220px; overflow: auto;
+    padding: 8px; background: #f8fafc; border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+.gene-tag {
+    display: inline-block;
+    background: #fef3c7; color: #92400e;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 0.85em;
+    font-family: 'SF Mono', Monaco, monospace;
+}
+.ev-tags { display: flex; flex-wrap: wrap; gap: 4px; max-width: 340px; }
+.ev-tags .gene-tag { background: #e0f2fe; color: #075985; }
+
+/* ---------- Pagination ---------- */
+.pagination {
+    display: flex; gap: 12px; align-items: center; justify-content: center;
+    padding: 14px 18px; background: #f8fafc;
+    border-top: 1px solid var(--border); font-size: 0.88em; flex-wrap: wrap;
+}
+.pagination button {
+    padding: 7px 14px; border: 1px solid var(--border); background: white;
+    border-radius: 6px; cursor: pointer; font-weight: 600;
+    color: var(--text); font-family: inherit;
+}
+.pagination button:hover:not(:disabled) { background: var(--accent); color: white; border-color: var(--accent); }
+.pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+.pagination .page-info { color: var(--muted); font-weight: 600; }
+.page-size-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.85em; color: var(--muted); font-weight: 600;
+    margin-left: auto; white-space: nowrap;
+}
+.page-size-label select {
+    padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+    background: white; font-family: inherit; font-size: 1em;
+    cursor: pointer; font-weight: 700; color: var(--text);
+}
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state .icon { font-size: 3em; opacity: 0.4; margin-bottom: 12px; }
+
+/* ---------- Footer ---------- */
+.saurus-footer {
+    background: var(--navy); color: #94a3b8; padding: 32px;
+    text-align: center; font-size: 0.88em; margin-top: 60px;
+}
+.saurus-footer a { color: var(--gold); text-decoration: none; }
+.saurus-footer a:hover { text-decoration: underline; }
+.saurus-footer .footer-line { margin: 6px 0; }
+.saurus-footer .full-name { color: #cbd5e1; font-size: 0.95em; letter-spacing: 0.2px; }
+
+@media (max-width: 900px) {
+    .saurus-nav { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .saurus-nav .brand-tagline { max-width: 100%; }
+    .saurus-nav .brand-emoji { font-size: 3.6em; }
+    .saurus-nav .brand-name { font-size: 2.2em; }
+}
+@media (max-width: 700px) {
+    .controls { flex-direction: column; align-items: stretch; }
+    .export-bar { margin-left: 0; }
+    .page-header { padding: 28px 20px 24px; }
+    main { padding: 20px 16px 40px; }
+    .saurus-nav { padding: 14px 16px; }
+    .page-size-label { margin-left: 0; }
+    .tabs { width: 100%; flex-direction: column; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="saurus-nav">
+    <a class="brand" href="../index.html">
+        <span class="brand-emoji">🦖</span>
+        <span class="brand-text">
+            <span class="brand-name">SAURUS</span>
+            <span class="brand-tagline">Staphylococcus aureus Unified Resource for Universal Surveillance</span>
+        </span>
+    </a>
+    <div class="links">
+        <a href="../index.html">Home</a>
+        <a href="../pages/mlst.html">MLST</a>
+        <a href="../pages/spa.html">spa</a>
+        <a href="../pages/sccmec.html" class="active">SCCmec</a>
+        <a href="../pages/capsule.html">Capsule</a>
+        <a href="../pages/agr.html">agr</a>
+        <a href="../pages/mrsa.html">MRSA</a>
+        <a href="../pages/amr.html">AMR</a>
+        <a href="../pages/vfdb.html">Virulence</a>
+        <a href="../pages/plasmid.html">Plasmid</a>
+        <a href="../statistics.html">Statistics</a>
+        <a href="../trends.html">Trends</a>
+        <a href="../compare.html">Compare</a>
+        <a href="../geography.html">Geography</a>
+        <a href="../lineages.html">Lineages</a>
+        <a href="../downloads.html">Downloads</a>
+        <a href="../manual.html">CLI Manual</a>
+        <a href="../about.html">About</a>
+    </div>
+</nav>
+
+<header class="page-header">
+    <h1>SCCmec Typing</h1>
+    <div class="subtitle">Staphylococcal Cassette Chromosome mec</div>
+    <div class="stat-row" id="stat-row"></div>
+</header>
+
+<main>
+    <details class="howto">
+        <summary>How to read this page</summary>
+        <div class="howto-body">
+            <ul>
+                <li><strong>SCCmec</strong> is the staphylococcal cassette chromosome carrying the methicillin-resistance
+                    gene <code>mecA</code>/<code>mecC</code>. It is classified into types I–XIII by the combination of its
+                    <code>mec</code> complex and <code>ccr</code> gene complex; subtypes are lettered (IIA, IIB, …).</li>
+                <li><strong>CGE tab</strong> — types assigned by
+                    <a href="https://cge.food.dtu.dk/services/SCCmecFinder/" target="_blank" rel="noopener">CGE SCCmecFinder</a>,
+                    with its Confidence and Evidence tags. Missing/uncalled types are shown as <em>Not Assigned</em>.</li>
+                <li><strong>RPet tab</strong> — types assigned with Robert Petit III's
+                    <a href="https://github.com/rpetit3/sccmec" target="_blank" rel="noopener">SCCmec scheme</a>
+                    (shortened <strong>RPet</strong> here), called through StaphScope. It reports the type,
+                    subtype, mec class, ccr complexes and the SCCmec genes present.</li>
+                <li><strong>Unified tab</strong> merges both callers per genome: MRSA status prefers RPet and falls back to
+                    CGE, and <em>Agreement</em> compares the two roman-numeral types —
+                    <em>Agree</em>, <em>Disagree</em>, <em>One Missing</em> or <em>Both Missing</em>.</li>
+                <li>Use the ⚙ <strong>Columns</strong> menu to reveal hidden fields — including the 14 NCBI
+                    assembly/QC columns (contigs, N50, GC %, CheckM, platform, …) — and <em>Show all</em>/<em>Reset</em>
+                    on each tab. Type, subtype and source boxes are searchable; the continent is derived from
+                    the sampling country.</li>
+            </ul>
+        </div>
+    </details>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="unified">Unified (CGE + RPet)</button>
+        <button class="tab-btn" data-tab="cge">CGE only</button>
+        <button class="tab-btn" data-tab="rpet">RPet only</button>
+    </div>
+
+    <div class="controls">
+        <div style="flex:1;min-width:260px;">
+            <div class="search-wrapper">
+                <input type="text" id="search" placeholder="Search accession, SCCmec type, subtype, genes...">
+            </div>
+            <div class="search-hint">
+                Tip: search across <em>all</em> fields — including hidden columns
+            </div>
+        </div>
+                <label class="filter-label">
+            <span>MRSA Status</span>
+            <select class="filter-select" data-filter-key="mrsa_final">
+                <option value="">All</option>
+                <option value="MRSA">MRSA</option><option value="MSSA">MSSA</option>
+            </select>
+        </label>
+        <label class="filter-label">
+            <span>SCCmec (RPet)</span>
+            <input class="filter-select filter-datalist"
+                   type="text"
+                   list="dl-rpet_sccmec_type"
+                   data-filter-key="rpet_sccmec_type"
+                   placeholder="All — type to search"
+                   autocomplete="off">
+            <datalist id="dl-rpet_sccmec_type"><option value="Composite (Type ? (1-A) + Type II(2A))"><option value="Composite (Type ? (1-A) + Type III(3A) + Type XI (A1B3))"><option value="Composite (Type ? (1-Unknown (mecA+)) + Type ? (C1-Unknown (mecA+)))"><option value="Composite (Type ? (2-C) + Type ? (4-C) + Type V (5C))"><option value="Composite (Type ? (2-C) + Type ? (4-C))"><option value="Composite (Type ? (2-C) + Type V (5C))"><option value="Composite (Type ? (2-Unknown (mecA+)) + Type ? (4-Unknown (mecA+)))"><option value="Composite (Type ? (2-Unknown (mecA+)) + Type ? (C2-Unknown (mecA+)))"><option value="Composite (Type ? (4-C) + Type V (5C))"><option value="Composite (Type ? (4-Unknown (mecA+)) + Type ? (C1-Unknown (mecA+)))"><option value="Composite (Type ? (C1-B) + Type ? (C2-B))"><option value="Composite (Type ? (C1-B) + Type XI (A1B3))"><option value="Composite (Type I(1B) + Type ? (C1-B))"><option value="Composite (Type I(1B) + Type IV(2B) + Type ? (C1-B))"><option value="Composite (Type I(1B) + Type IV(2B))"><option value="Composite (Type I(1B) + Type VI(4B) + Type ? (C1-B))"><option value="Composite (Type I(1B) + Type VI(4B))"><option value="Composite (Type II(2A) + Type III(3A))"><option value="Composite (Type II(2A) + Type VIII(4A))"><option value="Composite (Type II(2A) + Type XIV (5A))"><option value="Composite (Type III(3A) + Type XI (A1B3))"><option value="Composite (Type IV(2B) + Type ? (C1-B) + Type X (A1B6-C))"><option value="Composite (Type IV(2B) + Type ? (C1-B))"><option value="Composite (Type IV(2B) + Type ? (C2-B))"><option value="Composite (Type IV(2B) + Type VI(4B) + Type ? (C1-B))"><option value="Composite (Type IV(2B) + Type VI(4B) + Type XI (A1B3))"><option value="Composite (Type IV(2B) + Type VI(4B))"><option value="Composite (Type IV(2B) + Type X (A1B6-C))"><option value="Composite (Type IV(2B) + Type XI (A1B3))"><option value="Composite (Type IX (1C) + Type ? (2-C))"><option value="Composite (Type IX (1C) + Type ? (4-C) + Type V (5C))"><option value="Composite (Type IX (1C) + Type V (5C) + Type X (A1B6-C))"><option value="Composite (Type IX (1C) + Type V (5C))"><option value="Composite (Type IX (1C) + Type XII (9C) + Type X (A1B6-C))"><option value="Composite (Type IX (1C) + Type XII (9C))"><option value="Composite (Type V (5C) + Type X (A1B6-C))"><option value="Composite (Type V (5C) + Type XI (A1B3))"><option value="Composite (Type V (5C) + Type XII (9C))"><option value="Composite (Type VI(4B) + Type ? (C1-B))"><option value="Composite (Type XIV (5A) + Type XI (A1B3))"><option value="Orphan A (No ccr)"><option value="Orphan B (No ccr)"><option value="Orphan C (No ccr)"><option value="Orphan Unknown (mecA+) (No ccr)"><option value="Type ? (1-A)"><option value="Type ? (2-C)"><option value="Type ? (2-Unknown (mecA+))"><option value="Type ? (3-C)"><option value="Type ? (4-C)"><option value="Type ? (4-Unknown (mecA+))"><option value="Type ? (C1-B)"><option value="Type ? (C1-Unknown (mecA+))"><option value="Type ? (C2-B)"><option value="Type ? (C2-Unknown (mecA+))"><option value="Type I(1B)"><option value="Type II(2A)"><option value="Type III(3A)"><option value="Type IV(2B)"><option value="Type IX (1C)"><option value="Type V (5C)"><option value="Type VI(4B)"><option value="Type VIII(4A)"><option value="Type X (A1B6-C)"><option value="Type XI (A1B3)"><option value="Type XII (9C)"><option value="Type XIII (9A)"><option value="Type XIV (5A)"><option value="Type XV (A1B6-A)"></datalist>
+        </label>
+        <label class="filter-label">
+            <span>SCCmec (CGE)</span>
+            <input class="filter-select filter-datalist"
+                   type="text"
+                   list="dl-cge_sccmec_type"
+                   data-filter-key="cge_sccmec_type"
+                   placeholder="All — type to search"
+                   autocomplete="off">
+            <datalist id="dl-cge_sccmec_type"><option value="SCCmec_type_I(1B)"><option value="SCCmec_type_II(2A)"><option value="SCCmec_type_III(3A)"><option value="SCCmec_type_IV(2B&amp;5)"><option value="SCCmec_type_IV(2B)"><option value="SCCmec_type_IX(1C2)"><option value="SCCmec_type_V(5C2&amp;5)"><option value="SCCmec_type_V(5C2)"><option value="SCCmec_type_VI(4B)"><option value="SCCmec_type_VII(5C1)"><option value="SCCmec_type_VIII(4A)"><option value="SCCmec_type_X(7C1)"><option value="SCCmec_type_XI(8E)"><option value="SCCmec_type_XII(9C2)"><option value="SCCmec_type_XIII(9A)"></datalist>
+        </label>
+        <label class="filter-label">
+            <span>Subtype</span>
+            <input class="filter-select filter-datalist"
+                   type="text"
+                   list="dl-rpet_subtype"
+                   data-filter-key="rpet_subtype"
+                   placeholder="All — type to search"
+                   autocomplete="off">
+            <datalist id="dl-rpet_subtype"><option value="Ia"><option value="Ib"><option value="IIa"><option value="IIb"><option value="IIc"><option value="IId"><option value="IIe"><option value="III"><option value="IVa"><option value="IVb"><option value="IVc"><option value="IVd"><option value="IVg"><option value="IVi"><option value="IVj"><option value="IVl"><option value="IVm"><option value="IVn"><option value="Va"><option value="Vb"><option value="Vc"><option value="VI"><option value="VIII"><option value="XI"><option value="XII"><option value="XIII"><option value="XV"></datalist>
+        </label>
+        <label class="filter-label">
+            <span>Agreement</span>
+            <select class="filter-select" data-filter-key="sccmec_agreement">
+                <option value="">All</option>
+                <option value="Agree">Agree</option><option value="Both Missing">Both Missing</option><option value="Disagree">Disagree</option><option value="One Missing">One Missing</option>
+            </select>
+        </label>
+        <label class="filter-label">
+            <span>Continent</span>
+            <select class="filter-select" data-filter-key="continent">
+                <option value="">All</option>
+                <option value="Africa">Africa</option><option value="Asia">Asia</option><option value="Europe">Europe</option><option value="North America">North America</option><option value="Oceania">Oceania</option><option value="Other">Other</option><option value="South America">South America</option>
+            </select>
+        </label>
+        <label class="filter-label">
+            <span>Source</span>
+            <input class="filter-select filter-datalist"
+                   type="text"
+                   list="dl-source"
+                   data-filter-key="source"
+                   placeholder="All — type to search"
+                   autocomplete="off">
+            <datalist id="dl-source"><option value="#bc"><option value="#ns"><option value="#nts"><option value="#oth"><option value="#pn"><option value="#sk"><option value="#spu"><option value="#uri"><option value="#ws"><option value="83-year-old man"><option value="abattoir employee"><option value="abces"><option value="abcess"><option value="Abcess"><option value="abdomen"><option value="Abdomen Fluid"><option value="Abdomen Swab"><option value="abdominal"><option value="abdominal cavity"><option value="Abdominal cavity Fluid"><option value="abdominal fluid"><option value="Abdominal fluid"><option value="abdominal laceration"><option value="Abdominal punctate"><option value="abdominal subcutaneous"><option value="Abdominal swab"><option value="ABSCS"><option value="AC Membrane"><option value="Acute"><option value="ALE"><option value="Alfredo pasta"><option value="animal/livestock"><option value="ankle"><option value="Ankle Swab"><option value="Ankle swab - right"><option value="anus"><option value="Anus"><option value="Apple strudel"><option value="ares, bilateral axilla, umbilical stump, and inguinal region"><option value="arm"><option value="Arm"><option value="Arm Swab"><option value="Arm swab - left"><option value="ARML"><option value="armpit"><option value="ARMR"><option value="Arthritis aspirate"><option value="arthritis aspirate"><option value="Arthritis aspirates"><option value="aspirate"><option value="Aspirate - hip"><option value="Aspirate - knee"><option value="Aspirate - shoulder"><option value="Aspirate abascess right, neck"><option value="Aspirate left, breast"><option value="Aspiration"><option value="Assembly"><option value="autoclapse of a subcutaneous fibrinous mass"><option value="Autocrushed mass"><option value="axil"><option value="Axilla"><option value="axilla"><option value="Axilla Swab"><option value="axilla swab"><option value="AXILLA,LEFT"><option value="Axillary-groin swab"><option value="Back abs Swab"><option value="Back Swab"><option value="Back swab"><option value="Back, ortho screw"><option value="Bacteraemia"><option value="Bacteria"><option value="bacteria"><option value="Bandage contact lens"><option value="basin"><option value="Bat"><option value="Beak of a broiler"><option value="Bean Products"><option value="Bed , Facility 1000"><option value="Bed control , Facility 1000"><option value="Bed control , Facility 2000"><option value="Bed control , Facility 3000"><option value="bed linen"><option value="bed linen-2"><option value="bed rail"><option value="bed rail-2"><option value="Bed rails and adjustors"><option value="Bedding"><option value="Bedrail , Facility 1000"><option value="Bedrail , Facility 2000"><option value="Bedrail , Facility 3000"><option value="belly"><option value="Belt , Facility 2000"><option value="BIDYDANGA"><option value="Big row"><option value="Bilateral axillary furunculosis"><option value="biological"><option value="biological fluid"><option value="Biological liquide"><option value="biological sample"><option value="bladder"><option value="bladder stone wiping solution"><option value="BLDL1"><option value="BLDP1"><option value="BLDP2"><option value="Bleb fluid"><option value="blister, right cheek"><option value="Blod"><option value="blood"><option value="bodily fluid"><option value="body fluid"><option value="Body hoist wrap , Facility 2000"><option value="body swab"><option value="Boerewors"><option value="BOIL"><option value="Boil"><option value="Boiled chiken"><option value="boiled egg"><option value="bone/joint"><option value="bood"><option value="Bos Taurus"><option value="brain"><option value="brain of a stranded short-finned pilot whale"><option value="Braised vegetables"><option value="breast"><option value="Breast"><option value="breast abcess"><option value="Breast Fluid"><option value="breast puncture fluid"><option value="Breast Swab"><option value="Brine sampling batch 1b, replicate 2"><option value="Brine sampling batch 2, replicate 2"><option value="BROOME"><option value="Brush"><option value="Buckweat porridge"><option value="Bullfrog"><option value="burn"><option value="Burns"><option value="Bursa - knee"><option value="Bursitis"><option value="Buttock"><option value="Buttock Swab"><option value="Buttock swab - left"><option value="Buttocks, left"><option value="C"><option value="cabbage"><option value="Cabbage (burst)"><option value="caecum"><option value="Caecum"><option value="cage equipment"><option value="Caifan (explosion)"><option value="calcaneus"><option value="Calf graft"><option value="Calf Swab"><option value="call button"><option value="Call button , Facility 1000"><option value="Call button , Facility 2000"><option value="Call button , Facility 3000"><option value="Camel"><option value="Canine colonisation"><option value="Capra pyrenaica"><option value="Carbuncle"><option value="Carottes"><option value="Carrier fallow-deer"><option value="carrier vehicle"><option value="Carrier vulture"><option value="Carrier wild boar"><option value="Carrot sprouts (burst)"><option value="cat"><option value="catheter/device"><option value="Cathether"><option value="Cecal contents"><option value="cell cuiture"><option value="cell phone"><option value="Cellulitis Swab"><option value="Central line"><option value="Centre M�dico-Chirurgical InterArm�es Dominique Mattei"><option value="cervix"><option value="Cervus elaphus"><option value="Char siu"><option value="cheek"><option value="Cheek Swab"><option value="CHEEK,LEFT"><option value="Chemostat"><option value="chest"><option value="Chest Fluid"><option value="Chest Swab"><option value="Chiken"><option value="Chiken cutlet"><option value="child living in a Mn, vanadium, nickel contaminated area polluted by a metallurgical factory"><option value="Childrens hosptial"><option value="chimpanzee"><option value="China: Shanghai"><option value="Chinese plate"><option value="Chronic Kidney Disease"><option value="chyroptera"><option value="claw"><option value="claw base"><option value="clinical (unspecified)"><option value="cloaca (digestive/reproductive tract)"><option value="Cloudrat"><option value="colon"><option value="Colonic obstruction"><option value="colonization"><option value="Colonization"><option value="Colonization (SSI)"><option value="Commensal"><option value="Compound Fracture"><option value="Conjuctival swap"><option value="Contact lens"><option value="cooked mutton"><option value="Cord"><option value="cord swab"><option value="cropping a tail"><option value="Crucian carp"><option value="csf"><option value="cucumber"><option value="Cucumber in Sauce"><option value="culture/lab"><option value="Curtain , Facility 1000"><option value="Curtain , Facility 2000"><option value="Curtain , Facility 3000"><option value="Cvc site Swab"><option value="CVP"><option value="CXFLD"><option value="CXMRS"><option value="CXNAS"><option value="cxurn"><option value="cxwnd"><option value="Cyst"><option value="cyst"><option value="darcocystitis"><option value="Debridement fluid"><option value="decubitus"><option value="Deep Buttock Swab"><option value="Deep fluid"><option value="DERBY"><option value="Diagnostic sample (Swab)"><option value="diagnostic, swab"><option value="Diced chiken"><option value="discharge"><option value="Discharge"><option value="Dispensing table"><option value="distal fibula"><option value="distal radius"><option value="doctor&#x27;s hands"><option value="dog treat"><option value="door handle inside room"><option value="drumsticks"><option value="ear"><option value="ear (swab)"><option value="Ear discharge"><option value="ear discharge"><option value="earwax"><option value="eccrine"><option value="eczema"><option value="egg yolk/embryo"><option value="elbow"><option value="Elbow"><option value="Elbow Fluid"><option value="Elbow Swab"><option value="Elbow swab - right"><option value="END"><option value="End stage renal failure"><option value="Endocarditis"><option value="endocervical swab"><option value="Endocervical swab"><option value="Endocervix"><option value="Endotrachael tube"><option value="endovascular"><option value="environmental"><option value="envrionmental"><option value="Epididymal cyst"><option value="EQA test strain"><option value="Erinaceus europaeus"><option value="Eviscerated contents"><option value="excreted bodily substance"><option value="exfoliative dermatitis"><option value="Exit Site Swab"><option value="expectorate"><option value="Expectoration"><option value="External auditory canal"><option value="face"><option value="Face Swab"><option value="Face swab"><option value="Facility 1"><option value="Facility 2"><option value="Facility 3"><option value="Facility 4"><option value="Facility 5"><option value="Facility 6"><option value="Facility A"><option value="Facility B"><option value="Facility C"><option value="Facility D"><option value="Facility E"><option value="Facility F"><option value="Facility G"><option value="Facility H"><option value="Facility I"><option value="Facility J"><option value="Facility K"><option value="Facility L"><option value="faecal"><option value="Family"><option value="Farm"><option value="Farmed partridge"><option value="Farmed pheasant"><option value="fasciitis"><option value="fatal septicaemia and septic arthritis in a 16-month-old American-Indian girl who had no risk factors associated with health care"><option value="fecal sample"><option value="Feed"><option value="feed"><option value="feed trough"><option value="feldspar moat"><option value="Feline colonisation"><option value="femora"><option value="femur"><option value="femur midshaft"><option value="femur prox"><option value="fibula"><option value="fibula dist"><option value="fibula distal"><option value="FINGER"><option value="Finger"><option value="Finger Swab"><option value="First toe Swab"><option value="FITZROY CROSSING"><option value="Fluid"><option value="FLUID"><option value="fluid"><option value="Fluid - ankle"><option value="Fluid - Knee"><option value="Fluid - knee"><option value="Fluid - right hip"><option value="fluid left elbow"><option value="Fluid, breast"><option value="Foci"><option value="food"><option value="foot"><option value="Foot"><option value="Foot (left sole) Swab"><option value="foot mhk5"><option value="Foot Swab"><option value="Foot swab - right"><option value="FOOT,LEFT"><option value="FOOT,RIGHT"><option value="Foot/ankle Swab"><option value="FOOTR"><option value="forearm"><option value="Forearm Swab"><option value="Forehead Swab"><option value="Formaggio di Capra"><option value="Fracture Swab"><option value="French frie"><option value="frottis plaie non opratoire profonde"><option value="Frozen drink"><option value="frozen Tangyuan product"><option value="Furoncle"><option value="furuncle"><option value="Furuncle"><option value="furunculosis"><option value="gastrointestinal"><option value="Genetta genetta"><option value="GENITAL"><option value="genital"><option value="Genital penis Swab"><option value="Genital swab"><option value="Genome"><option value="German Strain Collection (DSMZ)"><option value="Glove"><option value="glove holder"><option value="Gown"><option value="Grass carp"><option value="Great Tit"><option value="Great toe Swab"><option value="groin"><option value="Groin"><option value="groin screen"><option value="Groin Swab"><option value="Groin swab"><option value="groundnut"><option value="Gulab jamun"><option value="gums"><option value="HALLS CREEK"><option value="HALLS CRREK"><option value="ham"><option value="Ham"><option value="hamburger"><option value="hand"><option value="Hand"><option value="Hand Laceration"><option value="Hand Swab"><option value="Hand swab - right"><option value="Hand swabs"><option value="Handrails and levers on the resuscitation bed"><option value="Hcw hand , Facility 1000"><option value="Hcw hand , Facility 2000"><option value="HCW-After-Cisco phone"><option value="HCW-After-clothes at abdomen"><option value="HCW-After-gown"><option value="HCW-After-Left glove"><option value="HCW-After-Left glove-2"><option value="HCW-After-Left hand"><option value="HCW-After-Left ring"><option value="HCW-After-Right glove"><option value="HCW-After-Right glove-2"><option value="HCW-After-Right hand"><option value="HCW-After-Sleeves below elbow"><option value="HCW-After-stethoscope"><option value="HCW-before-cell phone"><option value="HCW-before-Cisco phone"><option value="HCW-before-clothes at abdomen"><option value="HCW-before-Paper memo"><option value="HCW-before-Right Hand"><option value="HCW-before-Sleeves below elbow"><option value="HCW-before-Stethoscope"><option value="HCW-Mid-1-Right hand"><option value="HCW-Mid-1-Right hand-2"><option value="healthcare setting"><option value="Healthy individual"><option value="heart"><option value="heart valve"><option value="Heel Swab"><option value="Heel swab - left"><option value="hematoma"><option value="Hickmans Site Swab"><option value="high vaginal swab"><option value="High vaginal swab"><option value="hip"><option value="HIP"><option value="Hip"><option value="Hip - left"><option value="Hip Fluid"><option value="Hip Swab"><option value="hip+ISG"><option value="Homemade kholodets"><option value="honeybee metagenome"><option value="Host"><option value="Hot summers, chilly winters, plenty of rain, little sunshine, high humidity, and rather indistinct seasons"><option value="household"><option value="huaman"><option value="hud"><option value="humerus distal"><option value="humerus midshaft"><option value="HVS"><option value="hyperellipseal"><option value="I"><option value="impetigo"><option value="in vitro evolution"><option value="in vitro selection with PHMB"><option value="INCIS"><option value="Individual compounds of essential oils"><option value="Infected person"><option value="infusion pump panel"><option value="Inguinal"><option value="inguinal swab"><option value="initial resistance selection"><option value="injury area"><option value="Insect bite"><option value="Internal organ swab"><option value="internal organs"><option value="intestinal mucosa"><option value="intraabdominal tumor"><option value="intracardiac lead"><option value="intraoperative swabs"><option value="intrauterine fluid"><option value="intubation tube"><option value="isolation source"><option value="jaw tumor"><option value="KALUMBURU"><option value="keyboard/mouse"><option value="kidney"><option value="kidney fluid"><option value="Knee"><option value="knee"><option value="Knee Fluid"><option value="Knee Swab"><option value="Knee swab - left"><option value="knie"><option value="knife swab"><option value="knogle"><option value="KUNUNURRA"><option value="Lab"><option value="Lab derived"><option value="Lab strain"><option value="Lab Strain"><option value="lab, artificial mutant"><option value="lacrimal fluid"><option value="Lamb"><option value="Lamb Patties"><option value="Lamb Veterinary"><option value="latex"><option value="lavage"><option value="Lavage"><option value="led"><option value="Left Arm Swab"><option value="left ear"><option value="left foot"><option value="LEFT FOOT"><option value="Left foot Swab"><option value="left hand"><option value="left knee fluid"><option value="Left knee Swab"><option value="Left Leg Swab"><option value="Left leg swab"><option value="Left-Cubital-Fossa"><option value="Left-Forearm"><option value="Left-Popliteal-Fossa"><option value="left-sided endocarditis"><option value="LEG"><option value="leg"><option value="Leg"><option value="leg abcess"><option value="Leg Swab"><option value="Leg swab"><option value="Leg swab - left"><option value="LEG,LOWER LEFT"><option value="lesoin"><option value="lettuce"><option value="Lift/grab bars , Facility 1000"><option value="Limb Swab"><option value="Lip Swab"><option value="liquor"><option value="liver"><option value="Liver and Spleen"><option value="Liver cyst"><option value="LOMBADINA"><option value="lower leg"><option value="Lower leg Swab"><option value="Lu Xuyan"><option value="lumbar spine"><option value="lymph node"><option value="Macaroni"><option value="mammary gland"><option value="Mammary glands"><option value="mammilla swab"><option value="Mandible"><option value="manure slurry"><option value="marrow"><option value="Martes foina"><option value="Mashed potato"><option value="mashed potato source outbreak technical replicate 2"><option value="mashed potato source outbreak technical replicate 3"><option value="mashed potato source outbreak technical replicate 4"><option value="mass on neck"><option value="Mass Self-Destructive Section"><option value="Mat , Facility 1000"><option value="Mediastinitis (SSI)"><option value="Medical hoist tower related instruments"><option value="Medical sample"><option value="Medical/diagnostic sample"><option value="Medicine"><option value="Meerkat"><option value="meninges"><option value="Microbe"><option value="Middle finger Swab"><option value="MISC"><option value="Mix of vegetables with broccoli"><option value="Mixed Veterinary"><option value="Mongoose"><option value="Monkey"><option value="Monopterus albus"><option value="mouth"><option value="Mouth"><option value="Mouth swab"><option value="mouth swab"><option value="MRSA"><option value="MRSA [Broth]"><option value="MRSA Screen"><option value="MRSA screen"><option value="MRSA screen - other site/specimen"><option value="MSSA"><option value="Mustela furo"><option value="mutton"><option value="Mutton Veterinary"><option value="N"><option value="nailbed"><option value="Nare"><option value="NARE"><option value="Naris"><option value="nasal/screening"><option value="Nasopharingal"><option value="nasopharygeal cavity"><option value="natriuresis"><option value="nature unknown"><option value="navel"><option value="NECK"><option value="neck"><option value="Neck Swab"><option value="Neck swab"><option value="nephrostomy"><option value="Nephrostomy"><option value="Nephrostomy tube"><option value="Netherlands"><option value="no"><option value="no data"><option value="NONBIOLOGICAL"><option value="Norway"><option value="nostril"><option value="NOSTRIL"><option value="Nostril Swab"><option value="nostril swab"><option value="not available: not collected"><option value="Not supplied"><option value="NY"><option value="næsesvaber"><option value="O"><option value="ocular"><option value="Office computer"><option value="olecranon"><option value="Omelet"><option value="Omphalitis - swab"><option value="OP Swab"><option value="Open CS"><option value="ophthalmus"><option value="oral"><option value="orofaryngeal"><option value="ostitis"><option value="other"><option value="Other source"><option value="Other Sterile Site"><option value="other sterile site"><option value="others"><option value="Others"><option value="overbed table"><option value="Ovis aries musimon"><option value="P"><option value="P.E.G site swab"><option value="Pacemaker wire"><option value="Palm"><option value="palm swab"><option value="pancit noodles"><option value="pancreas"><option value="parched beans"><option value="Parrot"><option value="Participant cell , Facility 1000"><option value="Participant groin , Facility 1000"><option value="Participant groin , Facility 2000"><option value="Participant hand , Facility 1000"><option value="Participant hand , Facility 2000"><option value="Participant hand , Facility 3000"><option value="patella"><option value="paw"><option value="Pelvic Fluid"><option value="Penile Swab"><option value="Penile swab"><option value="penis"><option value="Penis Swab"><option value="Perianal"><option value="Perineal"><option value="Perineal swab"><option value="perineum"><option value="Perineum"><option value="perineum swab"><option value="Periodontal pocket"><option value="perioperative sample"><option value="Peritoneum fluid"><option value="PERTH"><option value="PGA"><option value="Pheasant"><option value="physical"><option value="Physical"><option value="Pica pica"><option value="pin tract"><option value="Pipistrellus pipistrellus"><option value="pituita"><option value="Plantar Swab"><option value="pleura"><option value="plevre"><option value="POOL"><option value="POOLED"><option value="Porc"><option value="Porpoise"><option value="posterior fossa"><option value="preputium"><option value="Pressure Injury"><option value="Prosthesis"><option value="Prosthesis liquid"><option value="Prosthetic , Facility 1000"><option value="Prosthetic vascular graft"><option value="Protected distal sampling"><option value="Protein phyto iogurt with black currant"><option value="proximal left femur"><option value="proximal left tibia"><option value="proximal right femur"><option value="proximal right tibia"><option value="PTBD fluid"><option value="Public place supplies and utensils"><option value="pulmonary"><option value="pulmonary aspiration"><option value="Pulmonary sample"><option value="Pulse ox , Facility 1000"><option value="Pulse ox , Facility 2000"><option value="punctate"><option value="Punctuate liquid"><option value="puncture"><option value="Puncture fluid"><option value="Pyaemia"><option value="R Breast"><option value="Rabbit"><option value="Rabbit Patties"><option value="rabbit semen sample"><option value="recto-vaginal"><option value="rectovaginal swab"><option value="rectum"><option value="RECTUM"><option value="Rectum"><option value="Reproductive tract"><option value="resistant mutant resulting from strain LAC passaged in increasing concentrations against the synthetic polyamine AHA-1394"><option value="resistant mutant resulting from strain SH1000 passaged in increasing concentrations against the synthetic polyamine AHA-1394"><option value="respiratory"><option value="RF quarter"><option value="rhinorrhea"><option value="Rhizosphere Phaseolus vulgaris"><option value="right and left thighs"><option value="Right ankle"><option value="Right Arm Burn Swab"><option value="right ear"><option value="Right Elbow Aspirate"><option value="right femur"><option value="Right finger"><option value="right forehead swab"><option value="Right groin"><option value="right hand palm swab"><option value="Right hindlimb bite"><option value="Right hip"><option value="right hip sonicate"><option value="right knee fluid"><option value="Right Leg Graft Swab"><option value="Right Neck LN Aspirate"><option value="Right scapula"><option value="Right-Cubital-Fossa"><option value="Right-Forearm"><option value="Right-Popliteal-Fossa"><option value="River"><option value="river"><option value="Robiola"><option value="Roll &quot;California&quot; in masago"><option value="room stethoscope"><option value="room telephone"><option value="routine swab"><option value="Sacrum Swab"><option value="saliva"><option value="SALMON (SA)"><option value="sample"><option value="Sample Goose Intestine"><option value="sand"><option value="Sangre"><option value="Saudi Arabia: Malaz area, Riyadh"><option value="scab"><option value="Scalp Swab"><option value="Scalp swab"><option value="Scampi"><option value="scapula"><option value="Sciurus vulgaris"><option value="scrag"><option value="screen swab"><option value="Scrotal abs Swab"><option value="scrotal mass"><option value="Scrotum Swab"><option value="Sea"><option value="Seal"><option value="seasoned noodles"><option value="Seasoned wheat gluten"><option value="sediment"><option value="semen"><option value="Semi finished noodles (explosive)"><option value="sene"><option value="Septic arthritis"><option value="septic arthritis"><option value="Septic block"><option value="Septic shock"><option value="Seroma Fluid"><option value="shared massager"><option value="Shin Swab"><option value="shoulder"><option value="Shoulder Fluid"><option value="Shoulder Swab"><option value="Shredded potatoes (burst)"><option value="Shunt fluid"><option value="Singel cell"><option value="Sink - examination room"><option value="Sink for HCWs"><option value="sink/countertop"><option value="skeletal system"><option value="skin/wound"><option value="Slaughterhouse"><option value="smear"><option value="Smoked salmon"><option value="Soft-shell turtle"><option value="sonicate"><option value="sonication"><option value="Sonication prosthesis"><option value="sonication."><option value="SP"><option value="sperm"><option value="spine"><option value="spleen"><option value="spontaneous revertant"><option value="SPUEX"><option value="strain (???)"><option value="Strip"><option value="subcutaneous"><option value="subcutaneous abcess"><option value="subcutaneous cavity"><option value="subcutaneous hematoma"><option value="Subcutaneous Reservoir"><option value="Suprapubic Swab"><option value="Surveillance"><option value="surveillance sample"><option value="surveillance swab"><option value="surveillance swabs"><option value="Sus scrofa"><option value="Sushif"><option value="suture"><option value="Suture"><option value="sva"><option value="swab"><option value="Swab"><option value="swab (cavity)"><option value="Swab (elbow, left)"><option value="Swab (NSS)"><option value="swab (unspecified)"><option value="Swab ascess right, chin"><option value="Swab cellulitis"><option value="Swab cellulitis leg"><option value="Swab central venous line"><option value="Swab ear"><option value="swab ear"><option value="Swab ear left"><option value="Swab ear right"><option value="Swab femur"><option value="Swab finger"><option value="Swab Finger"><option value="Swab foot left"><option value="Swab from ear"><option value="Swab groin fluid"><option value="swab heart"><option value="Swab left lear"><option value="Swab left leg"><option value="Swab left, foot"><option value="Swab of left cheek"><option value="Swab right ear"><option value="Swab ring finger"><option value="Swab sample"><option value="swab swelling"><option value="Swab thigh nec fasc from OT"><option value="Swab toe great toe"><option value="Swab umbilical"><option value="Swab vesicle left knee"><option value="swab- ear"><option value="sweet potato leaf"><option value="Synovium - elbow"><option value="T - tube"><option value="Table , Facility 1000"><option value="Table , Facility 2000"><option value="Table , Facility 3000"><option value="Tadarida teniotis"><option value="tail"><option value="talus"><option value="tampon"><option value="tarsal (relating to the tarsal root of the foot)"><option value="Tear sample"><option value="teat apex"><option value="Tete de Moine"><option value="Thigh"><option value="thigh"><option value="Thigh Fluid"><option value="Thigh Swab"><option value="Thigh swab -right"><option value="Thigh, left"><option value="THIGL"><option value="Third toe Swab"><option value="thoracic cavity"><option value="thrombophlebitis"><option value="THROT"><option value="Thumb Swab"><option value="tibia"><option value="tibia dist"><option value="tibia distal"><option value="tibia midshaft"><option value="tibia prox"><option value="tibie"><option value="TILAPIA (TI)"><option value="tissue (unspecified)"><option value="Toe"><option value="toe"><option value="Toe Swab"><option value="Toe swab"><option value="Toe swab - left"><option value="Toes Swab"><option value="toilet handle"><option value="Toilet seat , Facility 1000"><option value="Toilet seat , Facility 2000"><option value="Toilet seat , Facility 3000"><option value="tomato sauce"><option value="tongue plaque"><option value="tonsil"><option value="Tonsil Swab"><option value="tonsil swab"><option value="total knee hardware"><option value="toxic shock syndrome"><option value="Toxoid Vaccine Preparation"><option value="trach aspirate"><option value="trachael aspirate"><option value="trachea"><option value="Trachea Aspirate"><option value="Tracheostoma"><option value="Tracheostomy site swab"><option value="Tracheostomy Swab"><option value="traumatic fistula of the shoulder"><option value="Tray , Facility 2000"><option value="Tubo-ovarian abcess"><option value="Tuna Sandwich"><option value="Tv buttons , Facility 1000"><option value="Tv buttons , Facility 2000"><option value="ulcus cruris"><option value="Ulcus cruris"><option value="Ultrasound solution of Prosthesis"><option value="Umbilical swab"><option value="umbilical swab"><option value="Umbilical Swab"><option value="umblical cord"><option value="unavailable"><option value="University of Catania"><option value="Unknonwn"><option value="Unknow"><option value="unknown1"><option value="unknown10"><option value="unknown11"><option value="unknown12"><option value="unknown13"><option value="unknown14"><option value="unknown15"><option value="unknown16"><option value="unknown2"><option value="unknown3"><option value="unknown4"><option value="unknown5"><option value="unknown6"><option value="unknown7"><option value="unknown8"><option value="unknown9"><option value="unspecified diagnostic sample"><option value="Upper arm Swab"><option value="Upper front left leg Swab"><option value="Upper lip Swab"><option value="Upper Lip Swab"><option value="urethra"><option value="Urethra Swab"><option value="Urethral swab"><option value="urin"><option value="urinary"><option value="Urogenital"><option value="urogenital tract"><option value="Urogenital Tract"><option value="USA: Dallas Texas"><option value="uterine contents"><option value="uterine reservoir"><option value="uterus"><option value="UTI"><option value="vagina"><option value="Vagina"><option value="Vaginal"><option value="vaginal metagenome"><option value="vaginal swab"><option value="Vaginal swab"><option value="Vaginal Swab"><option value="vaginal tampon"><option value="Valve"><option value="various material"><option value="Veal calf"><option value="Ventilator"><option value="ventilator knob"><option value="ventrikel"><option value="VESICLE FLUID"><option value="Veterinary/diagnostic sample"><option value="vital sign monitor knob"><option value="Vomit"><option value="vomitus"><option value="Vulpes vulpes"><option value="Warm roll with salmon"><option value="WARMUM"><option value="WARMUN"><option value="wash from infected hand"><option value="WD"><option value="WildBird"><option value="Wing root"><option value="WIRRIMANU"><option value="Wo Wotou"><option value="Wond Swab"><option value="Wonton"><option value="Working brine sampling batch 1, replicate 1"><option value="Working brine sampling batch 1, replicate 2"><option value="Working brine sampling batch 1, replicate 3"><option value="WVDA control strain"><option value="WYNDHAM"><option value="Zhou Fangying (explosive)"></datalist>
+        </label>
+        <label class="filter-label">
+            <span>Country</span>
+            <select class="filter-select" data-filter-key="country">
+                <option value="">All</option>
+                <option value="Albania">Albania</option><option value="Algeria">Algeria</option><option value="Argentina">Argentina</option><option value="Australia">Australia</option><option value="Austria">Austria</option><option value="Bahamas">Bahamas</option><option value="Bangladesh">Bangladesh</option><option value="Belarus">Belarus</option><option value="Belgium">Belgium</option><option value="Benin">Benin</option><option value="Bolivia">Bolivia</option><option value="Brazil">Brazil</option><option value="Bulgaria">Bulgaria</option><option value="Burkina Faso">Burkina Faso</option><option value="Cambodia">Cambodia</option><option value="Cameroon">Cameroon</option><option value="Canada">Canada</option><option value="Cape Verde">Cape Verde</option><option value="Chile">Chile</option><option value="China">China</option><option value="Colombia">Colombia</option><option value="Comoros">Comoros</option><option value="Croatia">Croatia</option><option value="Cuba">Cuba</option><option value="Cyprus">Cyprus</option><option value="Czech republic">Czech republic</option><option value="Czechia">Czechia</option><option value="Côte d&#x27;Ivoire">Côte d&#x27;Ivoire</option><option value="Denmark">Denmark</option><option value="Djibouti">Djibouti</option><option value="Dominica">Dominica</option><option value="Dominican Republic">Dominican Republic</option><option value="Ecuador">Ecuador</option><option value="Egypt">Egypt</option><option value="Estonia">Estonia</option><option value="Fiji">Fiji</option><option value="Finland">Finland</option><option value="France">France</option><option value="French Guiana">French Guiana</option><option value="Gabon">Gabon</option><option value="Gambia">Gambia</option><option value="Gaza Strip">Gaza Strip</option><option value="Germany">Germany</option><option value="Ghana">Ghana</option><option value="Greece">Greece</option><option value="Greenland">Greenland</option><option value="Guadeloupe">Guadeloupe</option><option value="Guatemala">Guatemala</option><option value="Hungary">Hungary</option><option value="Iceland">Iceland</option><option value="India">India</option><option value="Indonesia">Indonesia</option><option value="Iran">Iran</option><option value="Iraq">Iraq</option><option value="Ireland">Ireland</option><option value="Israel">Israel</option><option value="Italia">Italia</option><option value="Italy">Italy</option><option value="Japan">Japan</option><option value="Jersey">Jersey</option><option value="Jordan">Jordan</option><option value="Kazakhstan">Kazakhstan</option><option value="Kenya">Kenya</option><option value="Kuwait">Kuwait</option><option value="Latvia">Latvia</option><option value="Lebanon">Lebanon</option><option value="Lithuania">Lithuania</option><option value="Luxembourg">Luxembourg</option><option value="Malawi">Malawi</option><option value="Malaysia">Malaysia</option><option value="Mali">Mali</option><option value="Martinique">Martinique</option><option value="Mayotte">Mayotte</option><option value="Mexico">Mexico</option><option value="Moldova">Moldova</option><option value="Morocco">Morocco</option><option value="Mozambique">Mozambique</option><option value="Namibia">Namibia</option><option value="Nepal">Nepal</option><option value="Netherlands">Netherlands</option><option value="New Zealand">New Zealand</option><option value="Nigeria">Nigeria</option><option value="Norway">Norway</option><option value="Oman">Oman</option><option value="Pakistan">Pakistan</option><option value="Panama">Panama</option><option value="Paraguay">Paraguay</option><option value="Peru">Peru</option><option value="Perú">Perú</option><option value="Philippines">Philippines</option><option value="Poland">Poland</option><option value="Portugal">Portugal</option><option value="Puerto Rico">Puerto Rico</option><option value="Qatar">Qatar</option><option value="Republic of the Congo">Republic of the Congo</option><option value="Reunion">Reunion</option><option value="Romania">Romania</option><option value="Russian Federation">Russian Federation</option><option value="Rwanda">Rwanda</option><option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option><option value="Samoa">Samoa</option><option value="Saudi Arabia">Saudi Arabia</option><option value="Senegal">Senegal</option><option value="Serbia">Serbia</option><option value="Sierra Leone">Sierra Leone</option><option value="Singapore">Singapore</option><option value="Slovakia">Slovakia</option><option value="Slovenia">Slovenia</option><option value="Somalia">Somalia</option><option value="South Africa">South Africa</option><option value="South Korea">South Korea</option><option value="South Sudan">South Sudan</option><option value="Spain">Spain</option><option value="Sri Lanka">Sri Lanka</option><option value="Sudan">Sudan</option><option value="Suriname">Suriname</option><option value="Sweden">Sweden</option><option value="Switzerland">Switzerland</option><option value="Syria">Syria</option><option value="Taiwan">Taiwan</option><option value="Tanzania">Tanzania</option><option value="Thailand">Thailand</option><option value="Trinidad and Tobago">Trinidad and Tobago</option><option value="Tunisia">Tunisia</option><option value="Turkey">Turkey</option><option value="Uganda">Uganda</option><option value="Ukraine">Ukraine</option><option value="United Arab Emirates">United Arab Emirates</option><option value="United Kingdom">United Kingdom</option><option value="United Kingdom of Great Britain and Northern Ireland">United Kingdom of Great Britain and Northern Ireland</option><option value="United States">United States</option><option value="Uruguay">Uruguay</option><option value="Venezuela">Venezuela</option><option value="Vietnam">Vietnam</option><option value="West Bank">West Bank</option><option value="Zambia">Zambia</option><option value="Zimbabwe">Zimbabwe</option>
+            </select>
+        </label>
+        <label class="filter-label">
+            <span>Year from</span>
+            <input class="filter-select filter-year" type="text" id="year-from"
+                   placeholder="1900" inputmode="numeric" autocomplete="off">
+        </label>
+        <label class="filter-label">
+            <span>Year to</span>
+            <input class="filter-select filter-year" type="text" id="year-to"
+                   placeholder="2026" inputmode="numeric" autocomplete="off">
+        </label>
+        <div class="col-toggle-wrap">
+            <button class="col-toggle-btn" id="col-toggle-btn">⚙ Columns</button>
+            <div class="col-panel" id="col-panel"></div>
+        </div>
+        <div class="export-bar">
+            <span class="sel-counter" id="sel-counter">0 selected</span>
+            <select class="scope-select" id="export-scope">
+                <option value="visible">Visible rows</option>
+                <option value="selected">Selected rows</option>
+            </select>
+            <button class="export-btn" data-fmt="tsv">⬇ TSV</button>
+            <button class="export-btn" data-fmt="csv">⬇ CSV</button>
+            <button class="export-btn" data-fmt="json">⬇ JSON</button>
+            <button class="export-btn secondary" data-fmt="accessions">🧬 Accessions</button>
+            <button class="export-btn secondary" data-fmt="biosample">🧪 BioSamples</button>
+            <button class="export-btn secondary" data-fmt="sra">📥 SRA Runs</button>
+            <button class="export-btn secondary" data-fmt="bioproject">📦 BioProjects</button>
+        </div>
+    </div>
+
+    <div class="loading-banner" id="load-banner">
+        <span class="load-emoji">⏳</span>
+        <span id="load-text">⏳ Loading genomes…</span>
+    </div>
+
+    <div class="table-wrap">
+        <div class="table-scroll">
+            <table id="data-table">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</main>
+
+<footer class="saurus-footer">
+    <div class="footer-line full-name">
+        <strong style="color:#d4af37;">SAURUS</strong> — Staphylococcus aureus Unified Resource for Universal Surveillance
+    </div>
+    <div class="footer-line">
+        University of Ghana Medical School · MIT License · Data updated <span id="generated-at"></span>
+    </div>
+    <div class="footer-line">
+        <a href="https://github.com/bbeckley-hub/saurus">GitHub</a> ·
+        <a href="../about.html">About</a> ·
+        <a href="mailto:brownbeckley94@gmail.com">Contact</a>
+    </div>
+</footer>
+
+<script>
+
+const TAB_COLUMNS = {"unified": [{"key": "accession", "label": "Accession", "type": "string", "default_visible": true}, {"key": "mrsa_final", "label": "MRSA Status", "type": "string", "default_visible": true}, {"key": "cge_sccmec_type", "label": "SCCmec (CGE)", "type": "string", "default_visible": true}, {"key": "rpet_sccmec_type", "label": "SCCmec (RPet)", "type": "string", "default_visible": true}, {"key": "rpet_subtype", "label": "Subtype", "type": "string", "default_visible": true}, {"key": "sccmec_agreement", "label": "Agreement", "type": "string", "default_visible": true}, {"key": "cge_confidence", "label": "CGE Confidence", "type": "string", "default_visible": false}, {"key": "cge_prediction_method", "label": "CGE Method", "type": "string", "default_visible": false}, {"key": "cge_evidence", "label": "CGE Evidence", "type": "string", "default_visible": false}, {"key": "rpet_mec_class", "label": "mec Class", "type": "string", "default_visible": false}, {"key": "rpet_ccr_complexes", "label": "ccr Complexes", "type": "string", "default_visible": false}, {"key": "rpet_genes", "label": "RPet Genes", "type": "string", "default_visible": false}, {"key": "continent", "label": "Continent", "type": "string", "default_visible": true}, {"key": "strain", "label": "Strain", "type": "string", "default_visible": false}, {"key": "year", "label": "Collection Year", "type": "string", "default_visible": true}, {"key": "country", "label": "Country", "type": "string", "default_visible": true}, {"key": "source", "label": "Source", "type": "string", "default_visible": true}, {"key": "bioproject", "label": "BioProject", "type": "string", "default_visible": false}, {"key": "biosample", "label": "BioSample", "type": "string", "default_visible": false}, {"key": "sra_run", "label": "SRA Run", "type": "string", "default_visible": false}, {"key": "sra_experiment", "label": "SRA Experiment", "type": "string", "default_visible": false}, {"key": "strain_ncbi", "label": "NCBI strain", "type": "string", "default_visible": false}, {"key": "isolate", "label": "Isolate", "type": "string", "default_visible": false}, {"key": "genome_length", "label": "Genome length", "type": "number", "default_visible": false}, {"key": "chromosomes", "label": "Chromosomes", "type": "number", "default_visible": false}, {"key": "contigs", "label": "Contigs", "type": "number", "default_visible": false}, {"key": "contig_n50", "label": "Contig N50", "type": "number", "default_visible": false}, {"key": "scaffold_n50", "label": "Scaffold N50", "type": "number", "default_visible": false}, {"key": "scaffolds", "label": "Scaffolds", "type": "number", "default_visible": false}, {"key": "gc_percent", "label": "GC %", "type": "number", "default_visible": false}, {"key": "sequencing_tech", "label": "Platform", "type": "string", "default_visible": false}, {"key": "sequencing_tech_raw", "label": "Platform (raw)", "type": "string", "default_visible": false}, {"key": "wgs_accession", "label": "WGS accession", "type": "string", "default_visible": false}, {"key": "checkm_completeness", "label": "CheckM compl. %", "type": "number", "default_visible": false}, {"key": "checkm_contamination", "label": "CheckM contam. %", "type": "number", "default_visible": false}], "cge": [{"key": "accession", "label": "Accession", "type": "string", "default_visible": true}, {"key": "cge_mrsa_status", "label": "MRSA Status", "type": "string", "default_visible": true}, {"key": "cge_sccmec_type", "label": "SCCmec Type", "type": "string", "default_visible": true}, {"key": "cge_confidence", "label": "Confidence", "type": "string", "default_visible": true}, {"key": "cge_prediction_method", "label": "Method", "type": "string", "default_visible": true}, {"key": "cge_evidence", "label": "Evidence", "type": "string", "default_visible": true}, {"key": "continent", "label": "Continent", "type": "string", "default_visible": true}, {"key": "strain", "label": "Strain", "type": "string", "default_visible": false}, {"key": "year", "label": "Collection Year", "type": "string", "default_visible": true}, {"key": "country", "label": "Country", "type": "string", "default_visible": true}, {"key": "source", "label": "Source", "type": "string", "default_visible": true}, {"key": "bioproject", "label": "BioProject", "type": "string", "default_visible": false}, {"key": "biosample", "label": "BioSample", "type": "string", "default_visible": false}, {"key": "sra_run", "label": "SRA Run", "type": "string", "default_visible": false}, {"key": "sra_experiment", "label": "SRA Experiment", "type": "string", "default_visible": false}, {"key": "strain_ncbi", "label": "NCBI strain", "type": "string", "default_visible": false}, {"key": "isolate", "label": "Isolate", "type": "string", "default_visible": false}, {"key": "genome_length", "label": "Genome length", "type": "number", "default_visible": false}, {"key": "chromosomes", "label": "Chromosomes", "type": "number", "default_visible": false}, {"key": "contigs", "label": "Contigs", "type": "number", "default_visible": false}, {"key": "contig_n50", "label": "Contig N50", "type": "number", "default_visible": false}, {"key": "scaffold_n50", "label": "Scaffold N50", "type": "number", "default_visible": false}, {"key": "scaffolds", "label": "Scaffolds", "type": "number", "default_visible": false}, {"key": "gc_percent", "label": "GC %", "type": "number", "default_visible": false}, {"key": "sequencing_tech", "label": "Platform", "type": "string", "default_visible": false}, {"key": "sequencing_tech_raw", "label": "Platform (raw)", "type": "string", "default_visible": false}, {"key": "wgs_accession", "label": "WGS accession", "type": "string", "default_visible": false}, {"key": "checkm_completeness", "label": "CheckM compl. %", "type": "number", "default_visible": false}, {"key": "checkm_contamination", "label": "CheckM contam. %", "type": "number", "default_visible": false}], "rpet": [{"key": "accession", "label": "Accession", "type": "string", "default_visible": true}, {"key": "rpet_mrsa_status", "label": "MRSA Status", "type": "string", "default_visible": true}, {"key": "rpet_sccmec_type", "label": "SCCmec Type", "type": "string", "default_visible": true}, {"key": "rpet_subtype", "label": "Subtype", "type": "string", "default_visible": true}, {"key": "rpet_mec_class", "label": "mec Class", "type": "string", "default_visible": true}, {"key": "rpet_ccr_complexes", "label": "ccr Complexes", "type": "string", "default_visible": true}, {"key": "rpet_genes", "label": "Genes", "type": "string", "default_visible": true}, {"key": "continent", "label": "Continent", "type": "string", "default_visible": true}, {"key": "strain", "label": "Strain", "type": "string", "default_visible": false}, {"key": "year", "label": "Collection Year", "type": "string", "default_visible": true}, {"key": "country", "label": "Country", "type": "string", "default_visible": true}, {"key": "source", "label": "Source", "type": "string", "default_visible": true}, {"key": "bioproject", "label": "BioProject", "type": "string", "default_visible": false}, {"key": "biosample", "label": "BioSample", "type": "string", "default_visible": false}, {"key": "sra_run", "label": "SRA Run", "type": "string", "default_visible": false}, {"key": "sra_experiment", "label": "SRA Experiment", "type": "string", "default_visible": false}, {"key": "strain_ncbi", "label": "NCBI strain", "type": "string", "default_visible": false}, {"key": "isolate", "label": "Isolate", "type": "string", "default_visible": false}, {"key": "genome_length", "label": "Genome length", "type": "number", "default_visible": false}, {"key": "chromosomes", "label": "Chromosomes", "type": "number", "default_visible": false}, {"key": "contigs", "label": "Contigs", "type": "number", "default_visible": false}, {"key": "contig_n50", "label": "Contig N50", "type": "number", "default_visible": false}, {"key": "scaffold_n50", "label": "Scaffold N50", "type": "number", "default_visible": false}, {"key": "scaffolds", "label": "Scaffolds", "type": "number", "default_visible": false}, {"key": "gc_percent", "label": "GC %", "type": "number", "default_visible": false}, {"key": "sequencing_tech", "label": "Platform", "type": "string", "default_visible": false}, {"key": "sequencing_tech_raw", "label": "Platform (raw)", "type": "string", "default_visible": false}, {"key": "wgs_accession", "label": "WGS accession", "type": "string", "default_visible": false}, {"key": "checkm_completeness", "label": "CheckM compl. %", "type": "number", "default_visible": false}, {"key": "checkm_contamination", "label": "CheckM contam. %", "type": "number", "default_visible": false}]};
+const DEFAULT_VISIBILITY = {"unified": [true, true, true, true, true, true, false, false, false, false, false, false, true, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], "cge": [true, true, true, true, true, true, true, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false], "rpet": [true, true, true, true, true, true, true, true, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]};
+const ACCENT = "#f59e0b";
+const STATS_URL = 'data/sccmec.json';
+const MANIFEST_URL = 'data/sccmec_manifest.json';
+const chunkUrl = i => 'data/sccmec_genomes.' + String(i).padStart(3, '0') + '.json';
+const COL_KEY_PREFIX = 'saurus_sccmec_cols_v2_';
+const NA_LABEL = 'Not Assigned';
+
+let STATS = null;
+let activeTab = 'unified';
+let ALL_GENOMES = [];
+let filtered = [];
+let currentPage = 1;
+let pageSize = 100;
+let sortKey = null;
+let sortAsc = true;
+let dataLoaded = false;
+const selected = new Set();
+
+const tbody = document.getElementById('table-body');
+const thead = document.getElementById('table-head');
+const searchInput = document.getElementById('search');
+const paginationEl = document.getElementById('pagination');
+const selCounter = document.getElementById('sel-counter');
+const statRow = document.getElementById('stat-row');
+const colPanel = document.getElementById('col-panel');
+const colToggleBtn = document.getElementById('col-toggle-btn');
+const loadBanner = document.getElementById('load-banner');
+const loadText = document.getElementById('load-text');
+const yearFrom = document.getElementById('year-from');
+const yearTo = document.getElementById('year-to');
+
+// ---------- loading banner ----------
+function setProgress(done, total) {
+    loadText.innerHTML = '⏳ Loading genomes… <span class="load-progress">' +
+        done.toLocaleString() + ' / ' + total.toLocaleString() + ' rows</span>';
+}
+function loadingDone() {
+    loadBanner.classList.add('done');
+}
+function loadFail(msg) {
+    loadBanner.classList.remove('done');
+    loadBanner.classList.add('error');
+    loadBanner.querySelector('.load-emoji').textContent = '⚠️';
+    loadText.innerHTML = 'Failed to load data: ' + esc(msg) +
+        ' — try a hard refresh (Ctrl+Shift+R).';
+}
+
+// ---------- helpers ----------
+function esc(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function extractRoman(s) {
+    const m = String(s).match(/(XIII|XII|XI|VIII|VII|VI|IV|IX|X|V|III|II|I)/);
+    return m ? m[1] : 'X';
+}
+function naVal(v) {
+    return v == null || v === '' || v === '—' || v === 'nan';
+}
+
+// ---------- stat cards ----------
+function renderStats() {
+    const cards = [
+        { value: STATS.total.toLocaleString(), label: 'Total Samples' },
+        { value: STATS.mrsa.toLocaleString(), label: 'MRSA (' + STATS.mrsa_rate + '%)' },
+        { value: STATS.mssa.toLocaleString(), label: 'MSSA (' + STATS.mssa_rate + '%)' },
+        { value: STATS.unknown.toLocaleString(), label: 'Unknown MRSA' },
+        { value: STATS.cge_typed.toLocaleString(), label: 'CGE-typed' },
+        { value: STATS.rpet_typed.toLocaleString(), label: 'RPet-typed' },
+        { value: STATS.subtype_typed.toLocaleString(), label: 'Subtype-typed' },
+        { value: STATS.agree_rate + '%', label: 'CGE↔RPet Agreement' },
+    ];
+    statRow.innerHTML = cards.map(c =>
+        '<div class="stat-card"><div class="value">' + c.value + '</div><div class="label">' + c.label + '</div></div>'
+    ).join('');
+    document.getElementById('generated-at').textContent = STATS.generated;
+}
+
+// ---------- column state (persisted per tab) ----------
+function getColumnState(tab) {
+    const cols = TAB_COLUMNS[tab];
+    const saved = localStorage.getItem(COL_KEY_PREFIX + tab);
+    if (saved) {
+        try {
+            const arr = JSON.parse(saved);
+            if (Array.isArray(arr) && arr.length === cols.length) return arr;
+        } catch (e) {}
+    }
+    return DEFAULT_VISIBILITY[tab].slice();
+}
+function saveColumnState(tab, state) {
+    localStorage.setItem(COL_KEY_PREFIX + tab, JSON.stringify(state));
+}
+function getVisibleColumns() {
+    const state = getColumnState(activeTab);
+    return TAB_COLUMNS[activeTab].filter((c, i) => state[i]);
+}
+
+// ---------- column panel ----------
+function renderColumnPanel() {
+    const cols = TAB_COLUMNS[activeTab];
+    const state = getColumnState(activeTab);
+    colPanel.innerHTML =
+        '<div class="col-panel-actions">' +
+        '<button type="button" id="cols-show-all">Show all</button>' +
+        '<button type="button" id="cols-reset">Reset</button>' +
+        '</div>' +
+        cols.map((col, i) =>
+            '<label><input type="checkbox" data-col-idx="' + i + '"' + (state[i] ? ' checked' : '') +
+            '><span>' + esc(col.label) + '</span></label>'
+        ).join('');
+    colPanel.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', e => {
+            const idx = parseInt(e.target.dataset.colIdx, 10);
+            const newState = getColumnState(activeTab);
+            newState[idx] = e.target.checked;
+            saveColumnState(activeTab, newState);
+            renderHead();
+            renderBody();
+        });
+    });
+    document.getElementById('cols-show-all').addEventListener('click', () => {
+        const state = TAB_COLUMNS[activeTab].map(() => true);
+        saveColumnState(activeTab, state);
+        renderColumnPanel();
+        renderHead();
+        renderBody();
+    });
+    document.getElementById('cols-reset').addEventListener('click', () => {
+        saveColumnState(activeTab, DEFAULT_VISIBILITY[activeTab].slice());
+        renderColumnPanel();
+        renderHead();
+        renderBody();
+    });
+}
+
+colToggleBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    colPanel.classList.toggle('open');
+});
+document.addEventListener('click', e => {
+    if (!colPanel.contains(e.target) && e.target !== colToggleBtn) colPanel.classList.remove('open');
+});
+
+// ---------- table head ----------
+function renderHead() {
+    // A sort key that belongs to another tab no longer makes sense here
+    if (sortKey && !TAB_COLUMNS[activeTab].some(c => c.key === sortKey)) {
+        sortKey = null;
+        sortAsc = true;
+    }
+    const cols = getVisibleColumns();
+    let html = '<tr><th class="checkbox-col"><input type="checkbox" id="select-all"></th>';
+    for (const col of cols) {
+        let cls = 'sortable';
+        if (col.key === sortKey) cls += sortAsc ? ' sorted-asc' : ' sorted-desc';
+        html += '<th class="' + cls + '" data-key="' + esc(col.key) + '">' + esc(col.label) + '</th>';
+    }
+    html += '</tr>';
+    thead.innerHTML = html;
+
+    thead.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+            const key = th.dataset.key;
+            if (sortKey === key) sortAsc = !sortAsc;
+            else { sortKey = key; sortAsc = true; }
+            applySort();
+            renderHead();
+            renderBody();
+        });
+    });
+
+    document.getElementById('select-all').addEventListener('change', e => {
+        if (e.target.checked) filtered.forEach(r => selected.add(r.accession));
+        else filtered.forEach(r => selected.delete(r.accession));
+        renderBody();
+    });
+}
+
+// ---------- search ----------
+function rowMatches(row, term) {
+    if (!term) return true;
+    const tokens = term.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    for (const tok of tokens) {
+        let found = false;
+        for (const k in row) {
+            if (String(row[k] == null ? '' : row[k]).toLowerCase().includes(tok)) {
+                found = true; break;
+            }
+        }
+        if (!found) return false;
+    }
+    return true;
+}
+
+// ---------- sort ----------
+function applySort() {
+    if (!sortKey) return;
+    filtered.sort((a, b) => {
+        const av = a[sortKey] == null ? '' : a[sortKey];
+        const bv = b[sortKey] == null ? '' : b[sortKey];
+        const an = parseFloat(String(av).replace(/[^0-9.\-]/g, ''));
+        const bn = parseFloat(String(bv).replace(/[^0-9.\-]/g, ''));
+        if (!isNaN(an) && !isNaN(bn)) return sortAsc ? an - bn : bn - an;
+        return sortAsc
+            ? String(av).localeCompare(String(bv))
+            : String(bv).localeCompare(String(av));
+    });
+}
+
+// ---------- filters ----------
+function applyFilters() {
+    if (!dataLoaded) return;
+    const term = searchInput.value.trim();
+    const activeFilters = {};
+    document.querySelectorAll('.filter-select').forEach(sel => {
+        const key = sel.dataset.filterKey;
+        if (!key) return;          // year from/to inputs have no filter key
+        const raw = (sel.value || '').trim();
+        if (!raw) return;
+        // Datalist inputs only filter when the typed value exactly matches an option
+        if (sel.classList.contains('filter-datalist')) {
+            const dl = document.getElementById('dl-' + key);
+            const valid = dl ? Array.from(dl.options).some(o => o.value === raw) : true;
+            if (!valid) return;
+        }
+        activeFilters[key] = raw;
+    });
+
+    const yf = parseInt(yearFrom.value, 10);
+    const yt = parseInt(yearTo.value, 10);
+    const yearActive = !isNaN(yf) || !isNaN(yt);
+
+    filtered = ALL_GENOMES.filter(row => {
+        if (!rowMatches(row, term)) return false;
+        for (const k in activeFilters) {
+            if (String(row[k] == null ? '' : row[k]) !== activeFilters[k]) return false;
+        }
+        if (yearActive) {
+            const y = parseInt(String(row.year == null ? '' : row.year), 10);
+            if (isNaN(y)) return false;
+            if (!isNaN(yf) && y < yf) return false;
+            if (!isNaN(yt) && y > yt) return false;
+        }
+        return true;
+    });
+
+    applySort();
+    currentPage = 1;
+    renderBody();
+    renderPagination();
+}
+
+// ---------- body ----------
+function getVisibleRows() {
+    const start = (currentPage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+}
+
+function renderBody() {
+    const cols = getVisibleColumns();
+    if (!dataLoaded) {
+        tbody.innerHTML = '<tr><td class="loading-cell" colspan="' + (cols.length + 1) + '">Waiting for data…</td></tr>';
+        return;
+    }
+    const rows = getVisibleRows();
+    if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '"><div class="empty-state"><div class="icon">🔍</div><div>No matching rows</div></div></td></tr>';
+        updateSelCounter(); updateSelectAll(); return;
+    }
+    tbody.innerHTML = rows.map(row => {
+        const isSel = selected.has(row.accession);
+        let cells = '<td class="checkbox-col"><input type="checkbox" class="row-check" data-acc="' + esc(row.accession) + '"' + (isSel ? ' checked' : '') + '></td>';
+        for (const col of cols) {
+            cells += '<td>' + formatCell(col.key, row[col.key]) + '</td>';
+        }
+        return '<tr class="' + (isSel ? 'selected' : '') + '" data-acc="' + esc(row.accession) + '">' + cells + '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('.row-check').forEach(cb => {
+        cb.addEventListener('change', e => {
+            const acc = e.target.dataset.acc;
+            if (e.target.checked) selected.add(acc);
+            else selected.delete(acc);
+            e.target.closest('tr').classList.toggle('selected', e.target.checked);
+            updateSelCounter(); updateSelectAll();
+        });
+    });
+    updateSelCounter(); updateSelectAll();
+}
+
+function updateSelectAll() {
+    const cb = document.getElementById('select-all');
+    if (!cb) return;
+    const allSel = filtered.length > 0 && filtered.every(r => selected.has(r.accession));
+    const anySel = filtered.some(r => selected.has(r.accession));
+    cb.checked = allSel;
+    cb.indeterminate = anySel && !allSel;
+}
+
+// ---------- cell formatting ----------
+function formatCell(key, val) {
+    const v = val == null ? '' : String(val);
+
+    if (key.indexOf('mrsa') !== -1) {
+        const u = v.toUpperCase();
+        let cls = 'mrsa-unknown';
+        if (u === 'MRSA') cls = 'mrsa-positive';
+        else if (u === 'MSSA') cls = 'mrsa-negative';
+        return '<span class="mrsa-pill ' + cls + '">' + esc(v || '—') + '</span>';
+    }
+
+    if (key.indexOf('sccmec_type') !== -1) {
+        if (v === NA_LABEL || naVal(v)) {
+            return '<span class="sccmec-NA">Not Assigned</span>';
+        }
+        const roman = extractRoman(v);
+        return '<span class="sccmec-pill sccmec-' + roman + '">' + esc(v) + '</span>';
+    }
+
+    if (key === 'rpet_subtype') {
+        if (v === NA_LABEL || naVal(v)) {
+            return '<span class="subtype-NA">—</span>';
+        }
+        return '<span class="subtype-pill">' + esc(v) + '</span>';
+    }
+
+    if (key === 'sccmec_agreement') {
+        const map = { 'Agree': 'agree-yes', 'Disagree': 'agree-no', 'One Missing': 'agree-partial', 'Both Missing': 'agree-none' };
+        const cls = map[v] || 'agree-none';
+        return '<span class="agree-pill ' + cls + '">' + esc(v || '—') + '</span>';
+    }
+
+    if (key === 'continent') {
+        if (naVal(v) || v === 'Unknown' || v === 'Other') return '<span class="dim">' + esc(v || '—') + '</span>';
+        return '<span class="continent-pill">' + esc(v) + '</span>';
+    }
+
+    if (key === 'cge_confidence') {
+        const u = v.toUpperCase();
+        let cls = '';
+        if (u.indexOf('VERY') !== -1) cls = 'conf-high';
+        else if (u.indexOf('HIGH') !== -1) cls = 'conf-high';
+        else if (u.indexOf('MEDIUM') !== -1 || u.indexOf('MODERATE') !== -1) cls = 'conf-med';
+        else if (u.indexOf('LOW') !== -1) cls = 'conf-low';
+        return cls ? '<span class="' + cls + '">' + esc(v) + '</span>' : esc(v);
+    }
+
+    if (key === 'rpet_genes') {
+        if (naVal(v) || v === NA_LABEL) return '<span class="dim">—</span>';
+        const genes = v.split(';').map(g => g.trim()).filter(Boolean);
+        if (genes.length === 0) return '<span class="dim">—</span>';
+        const tags = genes.map(g => '<span class="gene-tag">' + esc(g) + '</span>').join('');
+        return '<details class="genes-expander"><summary>' + genes.length + ' gene' + (genes.length === 1 ? '' : 's') + '</summary><div class="gene-tags">' + tags + '</div></details>';
+    }
+
+    if (key === 'cge_evidence') {
+        if (naVal(v)) return '<span class="dim">—</span>';
+        const ev = v.split(/\s+/).filter(Boolean);
+        const tags = ev.map(e => '<span class="gene-tag">' + esc(e) + '</span>').join('');
+        return '<div class="ev-tags">' + tags + '</div>';
+    }
+
+    if (key === 'rpet_mec_class' || key === 'rpet_ccr_complexes' || key === 'cge_prediction_method') {
+        if (naVal(v)) return '<span class="dim">—</span>';
+        return '<span class="mono-field">' + esc(v) + '</span>';
+    }
+
+    return esc(v);
+}
+
+// ---------- pagination ----------
+function renderPagination() {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    paginationEl.innerHTML =
+        '<button id="prev-page"' + (currentPage === 1 ? ' disabled' : '') + '>← Prev</button>' +
+        '<span class="page-info">Page ' + currentPage + ' / ' + totalPages + ' · ' + filtered.length.toLocaleString() + ' rows</span>' +
+        '<button id="next-page"' + (currentPage === totalPages ? ' disabled' : '') + '>Next →</button>' +
+        '<label class="page-size-label">Show <select id="page-size">' +
+        '<option value="20"' + (pageSize === 20 ? ' selected' : '') + '>20</option>' +
+        '<option value="50"' + (pageSize === 50 ? ' selected' : '') + '>50</option>' +
+        '<option value="100"' + (pageSize === 100 ? ' selected' : '') + '>100</option>' +
+        '<option value="500"' + (pageSize === 500 ? ' selected' : '') + '>500</option>' +
+        '</select> per page</label>';
+    document.getElementById('prev-page').addEventListener('click', () => {
+        if (currentPage > 1) { currentPage--; renderBody(); renderPagination(); }
+    });
+    document.getElementById('next-page').addEventListener('click', () => {
+        if (currentPage < totalPages) { currentPage++; renderBody(); renderPagination(); }
+    });
+    document.getElementById('page-size').addEventListener('change', e => {
+        pageSize = parseInt(e.target.value, 10);
+        currentPage = 1;
+        renderBody(); renderPagination();
+    });
+}
+
+// ---------- selection counter ----------
+function updateSelCounter() {
+    selCounter.textContent = selected.size.toLocaleString() + ' selected';
+}
+
+// ---------- tab switching ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderColumnPanel();
+        renderHead();
+        applyFilters();
+    });
+});
+
+// ---------- export ----------
+function getExportRows() {
+    const scope = document.getElementById('export-scope').value;
+    if (scope === 'selected') return ALL_GENOMES.filter(r => selected.has(r.accession));
+    return filtered;
+}
+function download(filename, content, mime) {
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll('.export-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const fmt = btn.dataset.fmt;
+        const rows = getExportRows();
+        const stamp = new Date().toISOString().slice(0, 10);
+        const base = 'saurus_sccmec_' + stamp;
+        const cols = getVisibleColumns();
+
+        if (fmt === 'tsv' || fmt === 'csv') {
+            const sep = fmt === 'tsv' ? '\t' : ',';
+            const quote = fmt === 'csv';
+            const hdr = cols.map(c => quote ? '"' + c.label + '"' : c.label).join(sep);
+            const lines = [hdr];
+            for (const r of rows) {
+                const vals = cols.map(c => {
+                    const v = String(r[c.key] == null ? '' : r[c.key]);
+                    if (quote) return '"' + v.replace(/"/g, '""') + '"';
+                    return v.replace(/\t/g, ' ');
+                });
+                lines.push(vals.join(sep));
+            }
+            download(base + '.' + fmt, lines.join('\n'), fmt === 'tsv' ? 'text/tab-separated-values' : 'text/csv');
+        } else if (fmt === 'json') {
+            const out = rows.map(r => {
+                const o = {};
+                for (const c of cols) o[c.key] = r[c.key];
+                return o;
+            });
+            download(base + '.json', JSON.stringify(out, null, 2), 'application/json');
+        } else if (fmt === 'accessions') {
+            download(base + '_accessions.txt', rows.map(r => r.accession).join('\n'), 'text/plain');
+        } else if (fmt === 'sra') {
+            const runs = [...new Set(rows.flatMap(r => String(r.sra_run || '').split(',').map(s => s.trim()).filter(s => s && s !== 'NA')))].sort();
+            download(base + '_sra_runs.txt', runs.join('\n') + '\n', 'text/plain');
+        } else if (fmt === 'biosample') {
+            const samples = [...new Set(rows.map(r => (r.biosample || '').trim()).filter(Boolean))].sort();
+            download(base + '_biosamples.txt', samples.join('\n') + '\n', 'text/plain');
+        } else if (fmt === 'bioproject') {
+            const projects = [...new Set(rows.map(r => (r.bioproject || '').trim()).filter(Boolean))].sort();
+            download(base + '_bioprojects.txt', projects.join('\n') + '\n', 'text/plain');
+        }
+    });
+});
+
+// ---------- wire up ----------
+searchInput.addEventListener('input', () => {
+    clearTimeout(window._searchTimer);
+    window._searchTimer = setTimeout(applyFilters, 180);
+});
+document.querySelectorAll('.filter-select').forEach(sel => {
+    sel.addEventListener('change', applyFilters);
+});
+let _yearTimer = null;
+function yearChanged() {
+    clearTimeout(_yearTimer);
+    _yearTimer = setTimeout(applyFilters, 250);
+}
+yearFrom.addEventListener('input', yearChanged);
+yearTo.addEventListener('input', yearChanged);
+
+// ---------- init ----------
+renderHead();
+renderBody();
+
+(async function init() {
+    try {
+        const sres = await fetch(STATS_URL);
+        if (!sres.ok) throw new Error('HTTP ' + sres.status + ' on stats');
+        STATS = await sres.json();
+        renderStats();
+    } catch (e) { loadFail('stats — ' + (e.message || e)); return; }
+
+    let manifest;
+    try {
+        const mres = await fetch(MANIFEST_URL);
+        if (!mres.ok) throw new Error('HTTP ' + mres.status + ' on manifest');
+        manifest = await mres.json();
+    } catch (e) { loadFail('manifest — ' + (e.message || e)); return; }
+
+    setProgress(0, manifest.total);
+    try {
+        for (let ci = 1; ci <= manifest.chunks; ci++) {
+            const res = await fetch(chunkUrl(ci));
+            if (!res.ok) throw new Error('HTTP ' + res.status + ' on chunk ' + ci);
+            const part = await res.json();
+            ALL_GENOMES = ALL_GENOMES.concat(part);
+            setProgress(ALL_GENOMES.length, manifest.total);
+            if (ci === 1) { renderHead(); renderColumnPanel(); }
+            dataLoaded = true;
+            applyFilters();
+        }
+        loadingDone();
+    } catch (e) { loadFail(e.message || e); }
+})();
+
+</script>
+</body>
+</html>
