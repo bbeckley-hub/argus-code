@@ -209,6 +209,45 @@ HEADLINE_GENES = {
 # ---------------------------------------------------------------------------
 ALLELE_SUFFIX_RE = re.compile(r"_\d+$")
 
+def load_vocab(freq_path):
+    """Curated gene vocabulary straight from the freq table."""
+    return [r["gene"] for r in load_freq(freq_path)]
+
+
+def expand_headline(headline, vocab_genes):
+    """Add one chip per curated gene not covered by a headline pattern,
+    so the search index spans the full curated set (174/26/177)."""
+    compiled = []
+    for g in headline:
+        for pat in g["patterns"]:
+            compiled.append((len(pat), re.compile(
+                r"^" + re.escape(pat) + r"(?:\d+)?(?:_\d+|$|\()",
+                re.IGNORECASE)))
+    covered = set()
+    for v in vocab_genes:
+        for _, rx in compiled:
+            if rx.match(v):
+                covered.add(v)
+                break
+    extras = [{"id": "g_" + re.sub(r"[^A-Za-z0-9]+", "_", v).strip("_"),
+               "label": v, "patterns": [v]}
+              for v in sorted(set(vocab_genes) - covered)]
+    print(f"   chips: {len(headline)} curated + {len(extras)} auto-added "
+          f"from freq table")
+    return headline + extras
+
+
+_NA_TOKENS = {"", "na", "n/a", "none", "nan", "-", "missing",
+              "not collected", "not provided", "unknown"}
+
+def _clean_meta(v):
+    """Metadata cells like 'NA' / 'missing' count as absent."""
+    v = (v or "").strip()
+    return "" if v.lower() in _NA_TOKENS else v
+
+# GCA_/GCF_ accession -> numeric part ("GCF_000009585.1" -> "000009585")
+_ACC_NUM_RE = re.compile(r"GC[AF]_(\d+)")
+
 def build_sample_index(all_tsv_path, headline_genes, meta=None):
     """Return (gene_meta, samples_dict)."""
     # Compile one regex per headline pattern; longest patterns first
@@ -256,15 +295,36 @@ def build_sample_index(all_tsv_path, headline_genes, meta=None):
         for g, c in unmatched.most_common(5):
             print(f"      {g}: {c:,}")
 
+    # Numeric-part lookup: gene TSVs only carry accessions, so the metadata
+    # join is accession-level. A GCA_x.y key resolves to GCF_x.z metadata
+    # (and vice versa) via the shared numeric part, regardless of version.
+    meta_by_num = {}
+    for k in (meta or {}):
+        m = _ACC_NUM_RE.match(k)
+        if m:
+            meta_by_num.setdefault(m.group(1), k)
+
     samples = {}
+    gcf_fallback = 0
     for acc, idxs in samples_sets.items():
         info = (meta or {}).get(acc, {}) or {}
+        if not info:
+            m = _ACC_NUM_RE.match(acc)
+            alt_key = meta_by_num.get(m.group(1)) if m else None
+            if alt_key and alt_key != acc:
+                info = (meta or {}).get(alt_key) or {}
+                if info:
+                    gcf_fallback += 1
         samples[acc] = {
             "g": sorted(list(idxs)),
-            "c": info.get("country") or "—",
-            "s": info.get("source")  or "—",
-            "y": info.get("year")    or "—",
+            "c": _clean_meta(info.get("country")) or "—",
+            "s": _clean_meta(info.get("source"))  or "—",
+            "y": _clean_meta(info.get("year"))    or "—",
+            "r": _clean_meta(info.get("sra_run")),
         }
+    if gcf_fallback:
+        print(f"   GCA→GCF metadata fallback: {gcf_fallback:,} sample(s) "
+              f"matched via their GCF accession")
     total_samples = len(samples)
     genes_out = []
     for idx, g in enumerate(headline_genes):
@@ -591,6 +651,18 @@ tbody tr:hover td { background: #f8fafc; }
     font-family: 'SF Mono', Monaco, monospace;
     font-weight: 700; color: var(--text); font-size: 0.88em;
 }
+.acc-link {
+    color: var(--navy); text-decoration: none;
+    border-bottom: 1px dotted #94a3b8; font-weight: 700;
+    font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em;
+}
+.acc-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.ext-link {
+    color: #1e40af; text-decoration: none;
+    border-bottom: 1px dotted #94a3b8;
+    font-family: 'SF Mono', Monaco, monospace; font-size: 0.88em;
+}
+.ext-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .meta-cell { font-size: 0.85em; color: #475569; }
 .match-yes { color: #059669; font-weight: 800; font-size: 1.1em; text-align: center; }
 .match-no  { color: #cbd5e1; text-align: center; }
@@ -699,6 +771,14 @@ const ACCENT = "__ACCENT__";
 const DB_KEY = "__DB_KEY__";
 const MAX_GENES = 5;
 
+const NCBI_URLS = {
+    accession:  'https://www.ncbi.nlm.nih.gov/datasets/genome/',
+    biosample:  'https://www.ncbi.nlm.nih.gov/biosample/',
+    bioproject: 'https://www.ncbi.nlm.nih.gov/bioproject/',
+    sra:        'https://www.ncbi.nlm.nih.gov/sra/',
+    wgs:        'https://www.ncbi.nlm.nih.gov/nuccore/'
+};
+
 // ---------- state ----------
 let sampleIndex = null;    // { genes: [...], samples: {...} }
 let indexLoaded = false;
@@ -760,8 +840,8 @@ async function ensureIndex() {
                 help.innerHTML =
                     '<strong>⚠️ Browser blocked the data fetch</strong><br>' +
                     'Serve the folder over HTTP, not <code>file://</code>:<br>' +
-                    '<code style="display:inline-block;margin-top:6px;padding:3px 8px;background:#fff;border-radius:3px;font-family:monospace;">cd ~/saurus/merged &amp;&amp; python3 -m http.server 8000</code><br>' +
-                    'Then open <code>http://localhost:8000/amr.html</code>';
+                    '<code style="display:inline-block;margin-top:6px;padding:3px 8px;background:#fff;border-radius:3px;font-family:monospace;">cd ~/saurus/docs &amp;&amp; python3 -m http.server 8000</code><br>' +
+                    'Then open <code>http://localhost:8000/pages/amr.html</code>';
                 parent.appendChild(help);
             }
         } finally {
@@ -897,6 +977,7 @@ function runSearch() {
                 country: Array.isArray(rec) ? '—' : (rec.c || '—'),
                 source:  Array.isArray(rec) ? '—' : (rec.s || '—'),
                 year:    Array.isArray(rec) ? '—' : (rec.y || '—'),
+                sra:     Array.isArray(rec) ? '' : (rec.r || ''),
             });
         }
     }
@@ -964,7 +1045,8 @@ function renderResults() {
     const slice = results.slice(start, start + pageSize);
 
     const rowsHtml = slice.map(r => {
-        let cells = '<td class="accession-cell">' + esc(r.accession) + '</td>';
+        let cells = '<td class="accession-cell"><a class="acc-link" target="_blank" rel="noopener" href="'
+            + NCBI_URLS.accession + encodeURIComponent(r.accession) + '">' + esc(r.accession) + '</a></td>';
         for (const ok of r.okFlags) {
             cells += '<td class="' + (ok ? 'match-yes' : 'match-no') + '">' +
                 (ok ? '✓' : '·') + '</td>';
@@ -1038,6 +1120,13 @@ document.querySelectorAll('.export-btn').forEach(btn => {
         if (fmt === 'accessions') {
             const txt = results.map(r => r.accession).join('\\n');
             download(base + '_accessions.txt', txt, 'text/plain');
+            return;
+        }
+        if (fmt === 'sra') {
+            const runs = [...new Set(results.flatMap(r =>
+                String(r.sra || '').split(/[;,\\s]+/).map(s => s.trim())
+                    .filter(s => s && s !== 'NA')))].sort();
+            download(base + '_sra_runs.txt', runs.join('\\n') + '\\n', 'text/plain');
             return;
         }
 
@@ -1228,6 +1317,9 @@ def build_html(cfg, gene_meta, freq_rows):
 
     family_options = "".join(f'<option value="{f}">{f}</option>' for f in families)
 
+    amr_active = ' class="active"' if cfg["key"] == "amr" else ""
+    vfdb_active = ' class="active"' if cfg["key"] == "vfdb" else ""
+    plasmid_active = ' class="active"' if cfg["key"] == "plasmid" else ""
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1249,23 +1341,24 @@ def build_html(cfg, gene_meta, freq_rows):
         </span>
     </a>
     <div class="links">
-        <a href="index.html">Home</a>
-        <a href="pages/mlst.html">MLST</a>
-        <a href="pages/spa.html">spa</a>
-        <a href="pages/sccmec.html">SCCmec</a>
-        <a href="pages/capsule.html">Capsule</a>
-        <a href="pages/agr.html">agr</a>
-        <a href="pages/mrsa.html">MRSA</a>
-        <a href="pages/amr.html">AMR</a>
-        <a href="pages/vfdb.html">Virulence</a>
-        <a href="pages/plasmid.html">Plasmid</a>
-        <a href="statistics.html">Statistics</a>
-        <a href="geography.html">Geography</a>
-        <a href="trends.html">Trends</a>
-        <a href="compare.html">Compare</a>
-        <a href="lineages.html">Lineages</a>
-        <a href="downloads.html">Downloads</a>
-        <a href="about.html">About</a>
+        <a href="../index.html">Home</a>
+        <a href="../pages/mlst.html">MLST</a>
+        <a href="../pages/spa.html">spa</a>
+        <a href="../pages/sccmec.html">SCCmec</a>
+        <a href="../pages/capsule.html">Capsule</a>
+        <a href="../pages/agr.html">agr</a>
+        <a href="../pages/mrsa.html">MRSA</a>
+        <a href="../pages/amr.html"{amr_active}>AMR</a>
+        <a href="../pages/vfdb.html"{vfdb_active}>Virulence</a>
+        <a href="../pages/plasmid.html"{plasmid_active}>Plasmid</a>
+        <a href="../statistics.html">Statistics</a>
+        <a href="../trends.html">Trends</a>
+        <a href="../compare.html">Compare</a>
+        <a href="../geography.html">Geography</a>
+        <a href="../lineages.html">Lineages</a>
+        <a href="../downloads.html">Downloads</a>
+        <a href="../manual.html">CLI Manual</a>
+        <a href="../about.html">About</a>
     </div>
 </nav>
 
@@ -1318,6 +1411,7 @@ def build_html(cfg, gene_meta, freq_rows):
                 <button class="export-btn" data-fmt="csv" disabled>⬇ CSV</button>
                 <button class="export-btn" data-fmt="json" disabled>⬇ JSON</button>
                 <button class="export-btn secondary" data-fmt="accessions" disabled>🧬 Accessions</button>
+                <button class="export-btn secondary" data-fmt="sra" disabled>📥 SRA Runs</button>
             </div>
         </div>
 
@@ -1394,11 +1488,30 @@ def build_html(cfg, gene_meta, freq_rows):
                 and you have the genomes.
             </p>
 
+            <h3>Downloading genomes &amp; raw reads</h3>
+            <ul style="padding-left:24px;margin-bottom:14px;color:#475569;">
+                <li><strong>Genomes (bioinformaticians):</strong> export the accession list with
+                    <strong>🧬 Accessions</strong>, then run
+                    <code>datasets download genome accession --inputfile accessions.txt</code>
+                    from the NCBI Datasets command-line tools — or just click any accession
+                    in the results table to open its NCBI record.</li>
+                <li><strong>Raw reads — no tools to install:</strong>
+                    (1) export <strong>📥 SRA Runs</strong>;
+                    (2) open <a href="https://sra-explorer.info/" target="_blank" rel="noopener">SRA Explorer</a>
+                    and paste the run accession(s) (SRR…) into the search box, then
+                    <em>Add to collection</em>;
+                    (3) click <em>Bash script for downloading FastQ</em> and copy it;
+                    (4) paste into your terminal — <code>curl</code>/<code>wget</code> saves each
+                    <code>.fastq.gz</code> directly. Prefer retries and logging? Use
+                    <code>fastq-dl</code> instead, one run per line:
+                    <code>while read acc; do fastq-dl --accession "$acc" --provider SRA --outdir fastqs; done &lt; saurus_{cfg["key"]}_sra_runs.txt</code></li>
+            </ul>
+
             <h3>Full data download</h3>
             <p>
                 For the complete per-genome presence matrix in long format
                 (<code>accession | gene | num_hits | identities</code>):
-                <a href="data/{cfg["raw_tsv"]}" download>{cfg["raw_tsv"]}</a>
+                <a href="../data/{cfg["raw_tsv"]}.gz" download>{cfg["raw_tsv"]}.gz</a>
             </p>
 
             <h3>Cite</h3>
@@ -1412,18 +1525,89 @@ def build_html(cfg, gene_meta, freq_rows):
     </div>
 </main>
 
+<style>
+
+.saurus-footer{{background:var(--navy);color:#94a3b8;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}}
+.sf-wrap{{max-width:1180px;margin:0 auto;padding:0 32px;}}
+.sf-grid{{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}}
+.sf-logo{{font-size:1.55em;font-weight:900;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;}}
+.sf-fullname{{color:#cbd5e1;font-weight:600;line-height:1.5;margin-bottom:12px;}}
+.sf-mission{{color:#94a3b8;margin-bottom:12px;}}
+.sf-affil{{color:#64748b;font-size:0.92em;margin-bottom:14px;}}
+.sf-star{{display:inline-block;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:var(--gold);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}}
+.sf-star:hover{{background:rgba(212,175,55,0.25);}}
+.sf-head{{color:var(--gold);font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.2);}}
+.sf-col ul{{list-style:none;margin:0;padding:0;}}
+.sf-col li{{margin-bottom:9px;}}
+.sf-col a{{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}}
+.sf-col a:hover{{color:var(--gold);border-bottom-color:var(--gold);}}
+.sf-emoji{{display:inline-block;width:1.6em;text-align:center;}}
+.sf-note{{color:#64748b;font-size:0.88em;margin-top:10px;}}
+.sf-band{{background:rgba(255,255,255,0.03);border-top:1px solid rgba(212,175,55,0.12);padding:15px 0;}}
+.sf-band strong{{color:var(--gold);font-weight:800;}}
+.sf-band a{{color:var(--gold);text-decoration:none;font-weight:600;}}
+.sf-band a:hover{{text-decoration:underline;}}
+.sf-bottom{{border-top:1px solid rgba(212,175,55,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}}
+.sf-legal{{color:#64748b;font-size:0.9em;}}
+.sf-legal a{{color:#94a3b8;text-decoration:none;}}
+.sf-legal a:hover{{color:var(--gold);}}
+@media (max-width: 900px){{.sf-grid{{grid-template-columns:1fr 1fr;}}}}
+@media (max-width: 600px){{.sf-grid{{grid-template-columns:1fr;}}.sf-bottom{{flex-direction:column;text-align:center;}}}}
+
+</style>
 <footer class="saurus-footer">
-    <div class="footer-line full-name">
-        <strong style="color:#d4af37;">SAURUS</strong> — Staphylococcus aureus Unified Resource for Universal Surveillance
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">SAURUS</div>
+        <div class="sf-fullname">Staphylococcus aureus Unified Resource for Universal Surveillance</div>
+        <p class="sf-mission">Over 134,000 publicly sequenced <em>S. aureus</em> genomes — every major typing scheme and a curated gene-annotation layer, queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/saurus">⭐ Star the SAURUS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://saurus-db.org/">SAURUS web resource</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-cli">saurus-cli</a> — the command-line interface</li>
+          <li><a href="https://github.com/bbeckley-hub/staphscope-typing-tool">StaphScope</a> — HPC typing pipeline</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accessions</li>
+          <li><a href="https://github.com/bbeckley-hub/EcoliTyper">EcoliTyper</a> · <a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-fsspec">saurus-fsspec</a> — stream the SAURUS database into pandas</li>
+          <li><a href="https://github.com/bbeckley-hub/Kleboscope">Kleboscope</a> — <em>K. pneumoniae</em> · <a href="https://github.com/bbeckley-hub/pseudoscope">PseudoScope</a> — <em>P. aeruginosa</em></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle v1.1.0</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-code">argus-code</a> — pipeline &amp; site generators</li>
+          <li><a href="https://pubmlst.org/organisms/staphylococcus-aureus">PubMLST</a> — MLST &amp; clonal complexes</li>
+          <li><a href="https://spa.ridom.de/">SpaServer (Ridom)</a> — spa types</li>
+          <li><a href="https://cge.food.dtu.dk/services/SCCmecFinder/">CGE SCCmecFinder</a> · <a href="https://github.com/rpetit3/sccmec">RPet</a> — SCCmec</li>
+          <li><a href="https://github.com/VishnuRaghuram94/AgrVATE">AgrVATE</a> — agr typing</li>
+          <li>Gene annotations: Shelenkov et al. (2025)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Cite &amp; Contact</div>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.24599839">saurus-cli on Zenodo</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.24568725">Data bundle v1.1.0 on Zenodo</a></li>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus/issues">Report an issue</a></li>
+          <li><a href="../manual.html">CLI manual</a> · <a href="../about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        University of Ghana Medical School · MIT License · Data updated <span id="generated-at">{_GENERATED_AT}</span>
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — SAURUS is an independent, unfunded project, developed and maintained by a single author.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/saurus/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data bundle v1.1.0 · Updated {_GENERATED_AT}</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/saurus">GitHub</a> ·
-        <a href="../about.html">About</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a>
-    </div>
+  </div>
 </footer>
 
 <script>
@@ -1446,7 +1630,8 @@ def build_one(cfg, in_dir, out_dir, data_dir):
 
     print(f"\n▶ {cfg['short_name']}")
 
-    headline = HEADLINE_GENES.get(cfg["key"], [])
+    headline = expand_headline(HEADLINE_GENES.get(cfg["key"], []),
+                               load_vocab(freq_path))
     meta = saurus_common.load_metadata("metadata.tsv")
     print(f"   Loaded metadata for {len(meta):,} accessions")
     print(f"   Building sample index from {all_path.name}...")
@@ -1482,8 +1667,10 @@ def main():
     ap.add_argument("--db", "-d", default="all",
                     choices=["all", "amr", "vfdb", "plasmid"])
     ap.add_argument("--dir", default=".", help="Input dir (merged TSVs)")
-    ap.add_argument("--outdir", "-o", default=".", help="Output dir for HTML")
-    ap.add_argument("--datadir", default="data", help="Output dir for JSON index")
+    ap.add_argument("--outdir", "-o", default="../docs/pages",
+                    help="Output dir for HTML")
+    ap.add_argument("--datadir", default="data",
+                    help="Output dir for JSON index")
     args = ap.parse_args()
 
     in_dir = Path(args.dir).resolve()
@@ -1493,7 +1680,7 @@ def main():
     data_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 60)
-    print("SAURUS GENE RETRIEVAL PAGE GENERATOR")
+    print("SAURUS GENE RETRIEVAL PAGE GENERATOR (v2.1.2)")
     print("=" * 60)
 
     keys = list(DB_CONFIG.keys()) if args.db == "all" else [args.db]

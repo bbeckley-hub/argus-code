@@ -16,7 +16,7 @@ from datetime import datetime
 # =========================================================================
 # CLI metadata (mirrors saurus_cli.py — update in sync)
 # =========================================================================
-CLI_VERSION = "0.3.0"
+CLI_VERSION = "0.4.0"
 CLI_AUTHOR = "Brown Beckley"
 CLI_AFFILIATION = "University of Ghana Medical School, Accra, Ghana"
 
@@ -123,7 +123,7 @@ EXAMPLE_CATEGORIES = [
                 "title": "PVL-positive ST8",
                 "desc": "lukS-PV is the toxin marker that made USA300 famous.",
                 "cmd": "saurus --st 8 --vfdb lukS-PV --count",
-                "note": "Returns 258 genomes.",
+                "note": "Returns 6,919 genomes.",
             },
             {
                 "title": "MRSA with mecA and tetM",
@@ -135,7 +135,7 @@ EXAMPLE_CATEGORIES = [
                 "title": "Multi-drug resistant (match ANY)",
                 "desc": "mecA OR tetM — the OR logic. Returns a massive set.",
                 "cmd": "saurus --amr mecA,tetM --any --count",
-                "note": "Returns 134,273 genomes.",
+                "note": "Union set — every genome carrying either gene.",
             },
             {
                 "title": "Plasmid replicon filter",
@@ -155,13 +155,13 @@ EXAMPLE_CATEGORIES = [
                 "title": "USA300 bloodstream infections, USA, 2005–2015",
                 "desc": "The decade USA300 exploded across US hospitals.",
                 "cmd": "saurus --lineage USA300 --source blood --year 2005-2015 -o usa300_2005_2015.txt",
-                "note": "Exports 482 genomes.",
+                "note": "Exports 483 genomes.",
             },
             {
                 "title": "EMRSA-15 in the UK",
                 "desc": "The UK's dominant hospital-acquired MRSA clone.",
                 "cmd": 'saurus --lineage EMRSA-15 --country "United Kingdom" --count',
-                "note": "Returns 681 genomes.",
+                "note": "Returns 654 genomes.",
             },
             {
                 "title": "Bengal Bay clone in India",
@@ -945,14 +945,33 @@ def build_html(out_path):
             <span class="brand-tagline">Staphylococcus aureus Unified Resource for Universal Surveillance</span>
         </span>
     </a>
-    <div class="links">{nav_html}</div>
+    <div class="links">
+        <a href="index.html">Home</a>
+        <a href="pages/mlst.html">MLST</a>
+        <a href="pages/spa.html">spa</a>
+        <a href="pages/sccmec.html">SCCmec</a>
+        <a href="pages/capsule.html">Capsule</a>
+        <a href="pages/agr.html">agr</a>
+        <a href="pages/mrsa.html">MRSA</a>
+        <a href="pages/amr.html">AMR</a>
+        <a href="pages/vfdb.html">Virulence</a>
+        <a href="pages/plasmid.html">Plasmid</a>
+        <a href="statistics.html">Statistics</a>
+        <a href="trends.html">Trends</a>
+        <a href="compare.html">Compare</a>
+        <a href="geography.html">Geography</a>
+        <a href="lineages.html">Lineages</a>
+        <a href="downloads.html">Downloads</a>
+        <a href="manual.html" class="active">CLI Manual</a>
+        <a href="about.html">About</a>
+    </div>
 </nav>
 
 <header class="manual-hero">
     <div class="manual-hero-inner">
         <h1>SAURUS CLI Manual</h1>
         <p class="hero-sub">Query 134,160 <em>S. aureus</em> genomes from your terminal.</p>
-        <span class="hero-tag">v{CLI_VERSION}  ·  MIT License  ·  No installation required for the web UI</span>
+        <span class="hero-tag">v{CLI_VERSION}  ·  data v1.1.0  ·  MIT License  ·  No installation required for the web UI</span>
         <div class="hero-cta">
             <a class="primary" href="#quickstart">🚀 Get Started</a>
             <a class="secondary" href="https://pypi.org/project/saurus-cli/" target="_blank">🐍 Install from PyPI</a>
@@ -989,7 +1008,7 @@ def build_html(out_path):
         <section class="manual-section" id="install">
             <h2>📦 Installation</h2>
             <p>
-                SAURUS CLI is a lightweight Python package. It requires <strong>Python 3.8+</strong>
+                SAURUS CLI is a lightweight Python package. It requires <strong>Python 3.9+</strong>
                 and <code>pandas</code>. No other dependencies. No root access.
                 The full <strong>134,160-genome dataset is bundled inside every distribution</strong>,
                 so queries run locally with no downloads, no API keys, and no network access after install.
@@ -1016,12 +1035,28 @@ def build_html(out_path):
             {code_block('docker pull bbeckleyhub/saurus-cli:latest')}
             {code_block('docker run --rm bbeckleyhub/saurus-cli:latest --version')}
 
+            <h3>Offline install (HPC / no internet)</h3>
+            <p>
+                Download the data bundle once on any networked machine, then install
+                from the local zip on the HPC. The install is refused unless the
+                companion <code>.sha256</code> checksum file exists and matches:
+            </p>
+            {code_block('saurus init --from-file saurus-data-v1.1.0.zip',
+                        'requires saurus-data-v1.1.0.zip.sha256 alongside')}
+            {code_block('saurus init --from-file saurus-data-v1.1.0.zip --allow-unverified',
+                        'only when the sidecar is genuinely unavailable')}
+            <div class="callout warn">
+                <strong>Checksum policy:</strong> a <em>mismatch</em> is always fatal.
+                Only a <em>missing</em> sidecar can be bypassed, and only with
+                <code>--allow-unverified</code>.
+            </div>
+
             <h3>Verify the install</h3>
             {code_block('saurus --version')}
             {code_block('saurus --lineage USA300 --count')}
 
             <div class="callout info">
-                <strong>Data files:</strong> The full SAURUS dataset ships bundled inside the pip
+                <strong>Data files:</strong> The full SAURUS dataset (bundle v1.1.0: 134,160 genomes; 174 AMR / 26 VFDB / 177 plasmid curated genes) ships bundled inside the pip
                 distribution. You only need to run <code>saurus init</code> if you want to manually
                 refresh the data bundle to the latest release. If you installed via Docker, the data
                 is already baked into the image.
@@ -1244,9 +1279,10 @@ rule download_usa300:
 
             <p>You'll see something like:</p>
             <div class="code-block">
-                <pre><code><span class="comment">  [debug] Initial load: 134,160 rows</span>
-<span class="comment">  [debug] --st 5: 14,930 rows</span>
-<span class="comment">  [debug] --agr I: 0 rows       ← the culprit</span></code></pre>
+                <pre><code><span class="comment">  [debug] Initial load: 134,273 rows</span>
+<span class="comment">  [debug] --st 5: 17,773 rows</span>
+<span class="comment">  [debug] --agr I: 5 rows</span>
+<span class="comment">  [debug] --capsule Type 8: 0 rows   ← the culprit</span></code></pre>
             </div>
 
             <h3>Master file not found</h3>
@@ -1254,7 +1290,9 @@ rule download_usa300:
                 The CLI needs a master TSV at <code>data/mrsa/mrsa_all.tsv</code>. If it's missing,
                 regenerate it:
             </p>
-            {code_block('python scripts/build_master_tsv.py')}
+            {code_block('saurus init', 'PyPI installs: refresh the bundled data (v1.1.0)')}
+            {code_block('python scripts/build_master_tsv.py',
+                        'dev checkouts only: rebuild from the merged TSVs')}
 
             <h3>BrokenPipeError when piping to head / less</h3>
             <p>
@@ -1293,7 +1331,7 @@ rule download_usa300:
                     </tr>
                     <tr>
                         <td><code>saurus init</code></td>
-                        <td>Download or refresh the data bundle (optional; data is bundled)</td>
+                        <td>Download or refresh the data bundle (optional; data is bundled; add <code>--from-file ZIP</code> for offline installs)</td>
                     </tr>
                     <tr>
                         <td><code>saurus --examples</code></td>
@@ -1368,19 +1406,87 @@ rule download_usa300:
     </div>
 </div>
 
+<style>
+
+.saurus-footer{{background:var(--navy);color:#94a3b8;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}}
+.sf-wrap{{max-width:1180px;margin:0 auto;padding:0 32px;}}
+.sf-grid{{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}}
+.sf-logo{{font-size:1.55em;font-weight:900;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;}}
+.sf-fullname{{color:#cbd5e1;font-weight:600;line-height:1.5;margin-bottom:12px;}}
+.sf-mission{{color:#94a3b8;margin-bottom:12px;}}
+.sf-affil{{color:#64748b;font-size:0.92em;margin-bottom:14px;}}
+.sf-star{{display:inline-block;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:var(--gold);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}}
+.sf-star:hover{{background:rgba(212,175,55,0.25);}}
+.sf-head{{color:var(--gold);font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.2);}}
+.sf-col ul{{list-style:none;margin:0;padding:0;}}
+.sf-col li{{margin-bottom:9px;}}
+.sf-col a{{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}}
+.sf-col a:hover{{color:var(--gold);border-bottom-color:var(--gold);}}
+.sf-emoji{{display:inline-block;width:1.6em;text-align:center;}}
+.sf-note{{color:#64748b;font-size:0.88em;margin-top:10px;}}
+.sf-band{{background:rgba(255,255,255,0.03);border-top:1px solid rgba(212,175,55,0.12);padding:15px 0;}}
+.sf-band strong{{color:var(--gold);font-weight:800;}}
+.sf-band a{{color:var(--gold);text-decoration:none;font-weight:600;}}
+.sf-band a:hover{{text-decoration:underline;}}
+.sf-bottom{{border-top:1px solid rgba(212,175,55,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}}
+.sf-legal{{color:#64748b;font-size:0.9em;}}
+.sf-legal a{{color:#94a3b8;text-decoration:none;}}
+.sf-legal a:hover{{color:var(--gold);}}
+@media (max-width: 900px){{.sf-grid{{grid-template-columns:1fr 1fr;}}}}
+@media (max-width: 600px){{.sf-grid{{grid-template-columns:1fr;}}.sf-bottom{{flex-direction:column;text-align:center;}}}}
+
+</style>
 <footer class="saurus-footer">
-    <div class="footer-line full-name">
-        <strong style="color:#d4af37;">SAURUS</strong> — Staphylococcus aureus Unified Resource for Universal Surveillance
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">SAURUS</div>
+        <div class="sf-fullname">Staphylococcus aureus Unified Resource for Universal Surveillance</div>
+        <p class="sf-mission">Over 134,000 publicly sequenced <em>S. aureus</em> genomes — every major typing scheme and a curated gene-annotation layer, queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/saurus">⭐ Star the SAURUS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://saurus-db.org/">SAURUS web resource</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-cli">saurus-cli</a> — the command-line interface</li>
+          <li><a href="https://github.com/bbeckley-hub/staphscope-typing-tool">StaphScope</a> — HPC typing pipeline</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accessions</li>
+          <li><a href="https://github.com/bbeckley-hub/EcoliTyper">EcoliTyper</a> · <a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle v1.1.0</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-code">argus-code</a> — pipeline &amp; site generators</li>
+          <li><a href="https://pubmlst.org/organisms/staphylococcus-aureus">PubMLST</a> — MLST &amp; clonal complexes</li>
+          <li><a href="https://spa.ridom.de/">SpaServer (Ridom)</a> — spa types</li>
+          <li><a href="https://cge.food.dtu.dk/services/SCCmecFinder/">CGE SCCmecFinder</a> · <a href="https://github.com/rpetit3/sccmec">RPet</a> — SCCmec</li>
+          <li><a href="https://github.com/VishnuRaghuram94/AgrVATE">AgrVATE</a> — agr typing</li>
+          <li>Gene annotations: Shelenkov et al. (2025)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Cite &amp; Contact</div>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.24599839">saurus-cli on Zenodo</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.24568725">Data bundle v1.1.0 on Zenodo</a></li>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        CLI v{CLI_VERSION} · {CLI_AFFILIATION} · MIT License
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — SAURUS is an independent, unfunded project, developed and maintained by a single author.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/saurus/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data bundle v1.1.0 · Updated Updated {generated}</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/saurus-cli">CLI Repo</a> ·
-        <a href="https://github.com/bbeckley-hub/saurus">Web Repo</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a> ·
-        Updated {generated}
-    </div>
+  </div>
 </footer>
 
 <button class="to-top" id="to-top" aria-label="Back to top" title="Back to top">↑</button>

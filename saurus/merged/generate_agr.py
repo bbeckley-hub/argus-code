@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate_agr.py — SAURUS agr typing browser (v2).
+"""generate_agr.py — SAURUS agr typing browser (v2.1).
 
 Same architecture as the other SAURUS v2 typing pages:
   - Genome rows load from chunked JSON in pages/data/ instead of being
@@ -712,6 +712,18 @@ tbody tr.selected td {{ background: #ede9fe !important; }}
     background: #e0f2fe; color: #0369a1;
     font-weight: 600; font-size: 0.85em;
 }}
+.acc-link {{
+    color: var(--navy); text-decoration: none;
+    border-bottom: 1px dotted #94a3b8; font-weight: 700;
+    font-family: 'SF Mono', Monaco, monospace; font-size: 0.9em;
+}}
+.acc-link:hover {{ color: var(--accent); border-bottom-color: var(--accent); }}
+.ext-link {{
+    color: #1e40af; text-decoration: none;
+    border-bottom: 1px dotted #94a3b8;
+    font-family: 'SF Mono', Monaco, monospace; font-size: 0.88em;
+}}
+.ext-link:hover {{ color: var(--accent); border-bottom-color: var(--accent); }}
 .cc-na {{ color: #94a3b8; font-style: italic; font-size: 0.9em; }}
 .agr-group-pill {{
     display: inline-block; padding: 3px 10px; border-radius: 12px;
@@ -790,21 +802,22 @@ tbody tr.selected td {{ background: #ede9fe !important; }}
     </a>
     <div class="links">
         <a href="../index.html">Home</a>
-        <a href="mlst.html">MLST</a>
-        <a href="spa.html">spa</a>
-        <a href="sccmec.html">SCCmec</a>
-        <a href="capsule.html">Capsule</a>
-        <a href="agr.html" class="active">agr</a>
-        <a href="mrsa.html">MRSA</a>
-        <a href="amr.html">AMR</a>
-        <a href="vfdb.html">Virulence</a>
-        <a href="plasmid.html">Plasmid</a>
+        <a href="../pages/mlst.html">MLST</a>
+        <a href="../pages/spa.html">spa</a>
+        <a href="../pages/sccmec.html">SCCmec</a>
+        <a href="../pages/capsule.html">Capsule</a>
+        <a href="../pages/agr.html" class="active">agr</a>
+        <a href="../pages/mrsa.html">MRSA</a>
+        <a href="../pages/amr.html">AMR</a>
+        <a href="../pages/vfdb.html">Virulence</a>
+        <a href="../pages/plasmid.html">Plasmid</a>
         <a href="../statistics.html">Statistics</a>
-        <a href="../geography.html">Geography</a>
         <a href="../trends.html">Trends</a>
         <a href="../compare.html">Compare</a>
+        <a href="../geography.html">Geography</a>
         <a href="../lineages.html">Lineages</a>
         <a href="../downloads.html">Downloads</a>
+        <a href="../manual.html">CLI Manual</a>
         <a href="../about.html">About</a>
     </div>
 </nav>
@@ -841,6 +854,23 @@ tbody tr.selected td {{ background: #ede9fe !important; }}
                     runs and CheckM QC metrics.</li>
                 <li>Every export (TSV, CSV, JSON, accessions, SRA runs…) follows your
                     current filters and selection.</li>
+                <li><strong>Downloading genomes (bioinformaticians):</strong> every
+                    <em>Accession</em> cell is a clickable link to that genome's record at NCBI
+                    (BioSample, BioProject, WGS and SRA cells link out too — toggle them on in
+                    <strong>⚙ Columns</strong>). To batch-download assemblies: export with
+                    <strong>🧬 Accessions</strong>, then run
+                    <code>datasets download genome accession --inputfile accessions.txt</code>
+                    from the NCBI Datasets command-line tools.</li>
+                <li><strong>Downloading raw reads — no tools to install:</strong>
+                    (1) export <strong>📥 SRA Runs</strong> (or click any SRA run cell in the table);
+                    (2) open <a href="https://sra-explorer.info/" target="_blank" rel="noopener">SRA Explorer</a>
+                    and paste the run accession(s) (SRR…) into the search box, then
+                    <em>Add to collection</em>;
+                    (3) click <em>Bash script for downloading FastQ</em> and copy it;
+                    (4) paste into your terminal — <code>curl</code>/<code>wget</code> saves each
+                    <code>.fastq.gz</code> directly. Prefer retries and logging? Use
+                    <code>fastq-dl</code> instead, one run per line:
+                    <code>while read acc; do fastq-dl --accession "$acc" --provider SRA --outdir fastqs; done &lt; saurus_agr_sra_runs.txt</code></li>
             </ul>
         </div>
     </details>
@@ -904,18 +934,89 @@ tbody tr.selected td {{ background: #ede9fe !important; }}
     </div>
 </main>
 
+<style>
+
+.saurus-footer{{background:var(--navy);color:#94a3b8;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}}
+.sf-wrap{{max-width:1180px;margin:0 auto;padding:0 32px;}}
+.sf-grid{{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 1fr;gap:32px;padding:46px 0 38px;}}
+.sf-logo{{font-size:1.55em;font-weight:900;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;}}
+.sf-fullname{{color:#cbd5e1;font-weight:600;line-height:1.5;margin-bottom:12px;}}
+.sf-mission{{color:#94a3b8;margin-bottom:12px;}}
+.sf-affil{{color:#64748b;font-size:0.92em;margin-bottom:14px;}}
+.sf-star{{display:inline-block;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:var(--gold);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}}
+.sf-star:hover{{background:rgba(212,175,55,0.25);}}
+.sf-head{{color:var(--gold);font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.2);}}
+.sf-col ul{{list-style:none;margin:0;padding:0;}}
+.sf-col li{{margin-bottom:9px;}}
+.sf-col a{{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}}
+.sf-col a:hover{{color:var(--gold);border-bottom-color:var(--gold);}}
+.sf-emoji{{display:inline-block;width:1.6em;text-align:center;}}
+.sf-note{{color:#64748b;font-size:0.88em;margin-top:10px;}}
+.sf-band{{background:rgba(255,255,255,0.03);border-top:1px solid rgba(212,175,55,0.12);padding:15px 0;}}
+.sf-band strong{{color:var(--gold);font-weight:800;}}
+.sf-band a{{color:var(--gold);text-decoration:none;font-weight:600;}}
+.sf-band a:hover{{text-decoration:underline;}}
+.sf-bottom{{border-top:1px solid rgba(212,175,55,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}}
+.sf-legal{{color:#64748b;font-size:0.9em;}}
+.sf-legal a{{color:#94a3b8;text-decoration:none;}}
+.sf-legal a:hover{{color:var(--gold);}}
+@media (max-width: 900px){{.sf-grid{{grid-template-columns:1fr 1fr;}}}}
+@media (max-width: 600px){{.sf-grid{{grid-template-columns:1fr;}}.sf-bottom{{flex-direction:column;text-align:center;}}}}
+
+</style>
 <footer class="saurus-footer">
-    <div class="footer-line full-name">
-        <strong style="color:#d4af37;">SAURUS</strong> — Staphylococcus aureus Unified Resource for Universal Surveillance
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">SAURUS</div>
+        <div class="sf-fullname">Staphylococcus aureus Unified Resource for Universal Surveillance</div>
+        <p class="sf-mission">Over 134,000 publicly sequenced <em>S. aureus</em> genomes — every major typing scheme and a curated gene-annotation layer, queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/saurus">⭐ Star the SAURUS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://saurus-db.org/">SAURUS web resource</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-cli">saurus-cli</a> — the command-line interface</li>
+          <li><a href="https://github.com/bbeckley-hub/staphscope-typing-tool">StaphScope</a> — HPC typing pipeline</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accessions</li>
+          <li><a href="https://github.com/bbeckley-hub/EcoliTyper">EcoliTyper</a> · <a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-fsspec">saurus-fsspec</a> — stream the SAURUS database into pandas</li>
+          <li><a href="https://github.com/bbeckley-hub/Kleboscope">Kleboscope</a> — <em>K. pneumoniae</em> · <a href="https://github.com/bbeckley-hub/pseudoscope">PseudoScope</a> — <em>P. aeruginosa</em></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle v1.1.0</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-code">argus-code</a> — pipeline &amp; site generators</li>
+          <li><a href="https://pubmlst.org/organisms/staphylococcus-aureus">PubMLST</a> — MLST &amp; clonal complexes</li>
+          <li><a href="https://spa.ridom.de/">SpaServer (Ridom)</a> — spa types</li>
+          <li><a href="https://cge.food.dtu.dk/services/SCCmecFinder/">CGE SCCmecFinder</a> · <a href="https://github.com/rpetit3/sccmec">RPet</a> — SCCmec</li>
+          <li><a href="https://github.com/VishnuRaghuram94/AgrVATE">AgrVATE</a> — agr typing</li>
+          <li>Gene annotations: Shelenkov et al. (2025)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Cite &amp; Contact</div>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.24599839">saurus-cli on Zenodo</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.24568725">Data bundle v1.1.0 on Zenodo</a></li>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus/issues">Report an issue</a></li>
+          <li><a href="../manual.html">CLI manual</a> · <a href="../about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        University of Ghana Medical School · MIT License · Data updated <span id="generated-at"></span>
+    <div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — SAURUS is an independent, unfunded project, developed and maintained by a single author.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/saurus/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data bundle v1.1.0 · Updated Updated <span id="generated-at"></span></span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/saurus">GitHub</a> ·
-        <a href="../about.html">About</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a>
-    </div>
+  </div>
 </footer>
 
 <script>
@@ -932,6 +1033,20 @@ const AGR_EXACT_REGEX = new RegExp('{AGR_EXACT_REGEX_JS}', 'i');
 
 const COL_TYPE = {{}};
 COLUMNS.forEach(c => {{ COL_TYPE[c[0]] = c[2] || 'string'; }});
+
+const NCBI_URLS = {{
+    accession:  'https://www.ncbi.nlm.nih.gov/datasets/genome/',
+    biosample:  'https://www.ncbi.nlm.nih.gov/biosample/',
+    bioproject: 'https://www.ncbi.nlm.nih.gov/bioproject/',
+    sra:        'https://www.ncbi.nlm.nih.gov/sra/',
+    wgs:        'https://www.ncbi.nlm.nih.gov/nuccore/'
+}};
+function ncbiLink(v, base) {{
+    if (!v || v === 'NA' || v.toLowerCase() === 'na' || v === '—')
+        return '<span class="cc-na">—</span>';
+    return '<a class="ext-link" target="_blank" rel="noopener" href="'
+        + (base || NCBI_URLS.sra) + encodeURIComponent(v) + '">' + esc(v) + '</a>';
+}}
 
 let STATS = {{}};
 let ALL_GENOMES = [];
@@ -1221,6 +1336,21 @@ function updateSelectAll() {{
 
 function formatCell(key, val) {{
     const v = val ?? '';
+    if (key === 'accession') {{
+        if (!v) return '<span class="cc-na">—</span>';
+        return '<a class="acc-link" target="_blank" rel="noopener" href="'
+            + NCBI_URLS.accession + encodeURIComponent(v) + '">' + esc(v) + '</a>';
+    }}
+    if (key === 'biosample')  return ncbiLink(v, NCBI_URLS.biosample);
+    if (key === 'bioproject') return ncbiLink(v, NCBI_URLS.bioproject);
+    if (key === 'sra_experiment') return ncbiLink(v, NCBI_URLS.sra);
+    if (key === 'sra_run') {{
+        const runs = String(v).split(/[;,\\s]+/).map(s => s.trim())
+            .filter(s => s && s !== 'NA');
+        if (!runs.length) return '<span class="cc-na">—</span>';
+        return runs.map(r => ncbiLink(r, NCBI_URLS.sra)).join(' ');
+    }}
+    if (key === 'wgs_accession') return ncbiLink(v, NCBI_URLS.wgs);
     if (key === 'agr_Type_disp') {{
         const t = String(v).toUpperCase();
         let cls = 'agr-NA';
@@ -1414,7 +1544,7 @@ def main():
         sys.exit(1)
 
     print("=" * 60)
-    print("SAURUS agr PAGE GENERATOR (v2)")
+    print("SAURUS agr PAGE GENERATOR (v2.1)")
     print("=" * 60)
 
     print(f"📖 Reading {in_path}")

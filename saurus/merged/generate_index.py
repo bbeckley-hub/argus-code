@@ -5,6 +5,11 @@ generate_index.py — Build the SAURUS landing page (index.html).   v0.8.2
 Reads every merged TSV to compute live stats, plus metadata.tsv for
 geographic/epidemiological stats (country, source, host, year range).
 
+v0.8.3 changes:
+  • Footer: the inline "Other ARGUS tools" band is replaced by a dedicated
+    ARGUS Family column next to Cite & Contact, linking every platform's
+    live site under the argus-db.org umbrella.
+
 v0.8.2 changes:
   • RIGHT NUMBERS — spa unique count now only counts true Ridom spa codes
     (t###). Raw repeat patterns (e.g. "07-12-21-17-34-11-…") that Ridom
@@ -1440,25 +1445,29 @@ ALLTHEBACTERIA_URL = "https://allthebacteria.org/"
 # ---------------------------------------------------------------------------
 # HTML builder
 # ---------------------------------------------------------------------------
+
+CHRISTMAS_ENABLED = True
+
+CHRISTMAS_CSS = '\n.xmas-ribbon {\n    background: linear-gradient(90deg, #7f1d1d, #166534, #7f1d1d, #166534);\n    background-size: 200% 100%;\n    animation: xmas-sweep 8s ease-in-out infinite;\n    color: white; padding: 11px 32px;\n    display: flex; align-items: center; gap: 14px;\n    font-size: 0.88em; position: relative; z-index: 99;\n    border-bottom: 2px solid #fbbf24;\n    box-shadow: 0 2px 12px rgba(0,0,0,0.15);\n}\n.xmas-ribbon.hidden { display: none; }\n.xmas-ribbon-text {\n    flex: 1; font-weight: 700; color: #fef3c7;\n    transition: opacity 0.35s ease;\n}\n.xmas-ribbon-close {\n    background: transparent; border: none; color: #d1d5db;\n    font-size: 1.6em; line-height: 1; cursor: pointer;\n    padding: 0 4px; flex-shrink: 0;\n}\n.xmas-ribbon-close:hover { color: white; }\n.xmas-decor {\n    position: absolute; inset: 0; overflow: hidden;\n    pointer-events: none; z-index: 0;\n}\n.xmas-santa {\n    position: absolute; top: 18px; left: -140px;\n    font-size: 2.2em; white-space: nowrap;\n    animation: xmas-sleigh 24s linear infinite;\n    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));\n}\n.xmas-santa span {\n    display: inline-block;\n    animation: xmas-bob 1.4s ease-in-out infinite;\n}\n.xmas-snow { position: absolute; inset: 0; }\n.xmas-flake {\n    position: absolute; top: -24px; color: white;\n    animation-name: xmas-fall; animation-timing-function: linear;\n    animation-iteration-count: infinite;\n}\n@keyframes xmas-sweep {\n    0%, 100% { background-position: 0% 50%; }\n    50% { background-position: 100% 50%; }\n}\n@keyframes xmas-sleigh {\n    from { left: -140px; }\n    to { left: 100%; }\n}\n@keyframes xmas-bob {\n    0%, 100% { transform: translateY(0) rotate(-2deg); }\n    50% { transform: translateY(-7px) rotate(2deg); }\n}\n@keyframes xmas-fall {\n    0% { transform: translate3d(0, -10px, 0); opacity: 0; }\n    10% { opacity: 0.8; }\n    100% { transform: translate3d(40px, 700px, 0); opacity: 0; }\n}\n@media (max-width: 700px) {\n    .xmas-ribbon { padding: 9px 16px; font-size: 0.8em; }\n    .xmas-santa { font-size: 1.7em; }\n}\n@media (prefers-reduced-motion: reduce) {\n    .xmas-ribbon, .xmas-santa span, .xmas-flake { animation: none !important; }\n    .xmas-decor { display: none; }\n    .xmas-ribbon-text { transition: none; }\n}\n'
+CHRISTMAS_RIBBON = '\n<div class="xmas-ribbon" id="xmas-ribbon">\n    <span aria-hidden="true">🎄</span>\n    <span class="xmas-ribbon-text" id="xmas-wish">Merry Christmas from SAURUS!</span>\n    <button class="xmas-ribbon-close" id="xmas-close" aria-label="Dismiss Christmas banner" title="Dismiss">×</button>\n</div>'
+CHRISTMAS_DECOR = '\n<div class="xmas-decor" aria-hidden="true">\n    <div class="xmas-snow" id="xmas-snow"></div>\n    <div class="xmas-santa"><span>🛷🎅</span></div>\n</div>'
+CHRISTMAS_SCRIPT = "\n<script>\n(function () {\n    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n    const ribbon = document.getElementById('xmas-ribbon');\n    const close = document.getElementById('xmas-close');\n    const wish = document.getElementById('xmas-wish');\n\n    if (ribbon && close) {\n        const KEY = 'saurus_xmas_dismissed';\n        try {\n            if (localStorage.getItem(KEY) === '1') ribbon.classList.add('hidden');\n        } catch (e) {}\n        close.addEventListener('click', () => {\n            ribbon.classList.add('hidden');\n            try { localStorage.setItem(KEY, '1'); } catch (e) {}\n        });\n    }\n\n    const wishes = [\n        'Merry Christmas from SAURUS! 🎄',\n        'Wishing you a joyful holiday season! ✨',\n        'May your holidays be merry and your genomes bright! 🦖',\n        'Happy holidays from the ARGUS family! 🎁'\n    ];\n    if (wish && !reduced) {\n        let i = 0;\n        setInterval(() => {\n            i = (i + 1) % wishes.length;\n            wish.style.opacity = '0';\n            setTimeout(() => {\n                wish.textContent = wishes[i];\n                wish.style.opacity = '1';\n            }, 350);\n        }, 6000);\n    }\n\n    const snow = document.getElementById('xmas-snow');\n    if (snow && !reduced) {\n        for (let i = 0; i < 24; i++) {\n            const flake = document.createElement('span');\n            flake.className = 'xmas-flake';\n            flake.textContent = i % 3 === 0 ? '❄' : '•';\n            flake.style.left = (Math.random() * 100) + '%';\n            flake.style.fontSize = (8 + Math.random() * 12) + 'px';\n            flake.style.animationDuration = (7 + Math.random() * 8) + 's';\n            flake.style.animationDelay = (-Math.random() * 12) + 's';\n            snow.appendChild(flake);\n        }\n    }\n})();\n</script>"
+
+
+def apply_christmas_layer(html):
+    if not CHRISTMAS_ENABLED or 'id="xmas-ribbon"' in html:
+        return html
+    html = html.replace('</style>', CHRISTMAS_CSS + '\n</style>', 1)
+    html = html.replace('</nav>', '</nav>\n' + CHRISTMAS_RIBBON, 1)
+    html = html.replace('<header class="hero">', '<header class="hero">\n' + CHRISTMAS_DECOR, 1)
+    html = html.replace('</body>', CHRISTMAS_SCRIPT + '\n</body>', 1)
+    return html
+
+
 def build_html(stats, out_path):
     generated = stats["generated"]
     quotes_json = json.dumps(SCIENCE_QUOTES, ensure_ascii=False)
     argus_strip_html = build_argus_strip()
-
-    # Footer ARGUS family strip (v0.8.2)
-    argus_footer_parts = []
-    for emoji, name, pathogen, url, live in ARGUS_FAMILY:
-        if url:
-            argus_footer_parts.append(
-                f'<a href="{url}" title="Visit {name}"><span class="af-emoji">{emoji}</span> '
-                f'{name} <em>({pathogen}{(" · " + "<strong>LIVE</strong>") if live else ""})</em></a>'
-            )
-        else:
-            argus_footer_parts.append(
-                f'<span class="af-planned"><span class="af-emoji">{emoji}</span> '
-                f'{name} <em>({pathogen})</em></span>'
-            )
-    argus_footer_html = " &middot; ".join(argus_footer_parts)
 
     def fmt(n):
         if n is None: return "—"
@@ -1547,11 +1556,12 @@ def build_html(stats, out_path):
         <a href="pages/vfdb.html">Virulence</a>
         <a href="pages/plasmid.html">Plasmid</a>
         <a href="statistics.html">Statistics</a>
-        <a href="geography.html">Geography</a>
         <a href="trends.html">Trends</a>
         <a href="compare.html">Compare</a>
+        <a href="geography.html">Geography</a>
         <a href="lineages.html">Lineages</a>
         <a href="downloads.html">Downloads</a>
+        <a href="manual.html">CLI Manual</a>
         <a href="about.html">About</a>
     </div>
 </nav>
@@ -1754,7 +1764,7 @@ def build_html(stats, out_path):
             <div class="cli-dots">
                 <span class="red"></span><span class="yellow"></span><span class="green"></span>
             </div>
-            <span class="cli-title">saurus-cli v0.3.0</span>
+            <span class="cli-title">saurus-cli v0.4.0</span>
             <span class="cli-badge">NEW</span>
             <span style="margin-left:10px;padding:3px 12px;background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);border-radius:12px;font-size:0.72em;font-weight:800;letter-spacing:0.8px;">+ SRA EXPORT</span>
         </div>
@@ -1827,7 +1837,14 @@ def build_html(stats, out_path):
 <section class="section" style="padding-top: 0;">
     <div class="cite-block">
         <h3>📚 Please cite SAURUS</h3>
-        <p>If you use SAURUS in your research, please cite the underlying pipeline and the source dataset:</p>
+        <p>If you use SAURUS in your research, please cite the data bundle, the underlying pipeline, and the source dataset:</p>
+        <p>
+            <strong>Data bundle (SAURUS):</strong> Beckley B, Olalekan A, Afeke I, Amarh V.
+            SAURUS data bundle v0.8.2: typing, gene annotation, and metadata tables for
+            134,160 <em>Staphylococcus aureus</em> genomes (Version 0.8.2) [Dataset].
+            Zenodo. 2026.
+            <a href="https://doi.org/10.5281/zenodo.24864758" target="_blank" style="color:#92400e;">doi:10.5281/zenodo.24864758</a>
+        </p>
         <p>
             <strong>Pipeline:</strong> Beckley B, Amarh V. StaphScope: a species-optimized
             computational pipeline for rapid and accessible <em>Staphylococcus aureus</em>
@@ -1845,37 +1862,106 @@ def build_html(stats, out_path):
             <strong>Metadata:</strong> BioSample records from the NCBI Assembly database —
             country, isolation source, host, and collection date attributes.
         </p>
+        <p>
+            All versions of the data bundle resolve via the concept DOI:
+            <a href="https://doi.org/10.5281/zenodo.24864757" target="_blank" style="color:#92400e;">doi:10.5281/zenodo.24864757</a>
+        </p>
     </div>
 </section>
 
+<style>
+
+.saurus-footer{{background:var(--navy);color:#94a3b8;margin-top:40px;padding:0;text-align:left;font-size:0.88em;line-height:1.6;}}
+.sf-wrap{{max-width:1180px;margin:0 auto;padding:0 32px;}}
+.sf-grid{{display:grid;grid-template-columns:1.35fr 1fr 1.1fr 0.9fr 1fr;gap:32px;padding:46px 0 38px;}}
+.sf-logo{{font-size:1.55em;font-weight:900;color:var(--gold);letter-spacing:1.5px;margin-bottom:10px;}}
+.sf-fullname{{color:#cbd5e1;font-weight:600;line-height:1.5;margin-bottom:12px;}}
+.sf-mission{{color:#94a3b8;margin-bottom:12px;}}
+.sf-affil{{color:#64748b;font-size:0.92em;margin-bottom:14px;}}
+.sf-star{{display:inline-block;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:var(--gold);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;transition:background 0.15s;}}
+.sf-star:hover{{background:rgba(212,175,55,0.25);}}
+.sf-head{{color:var(--gold);font-weight:800;font-size:0.78em;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.2);}}
+.sf-col ul{{list-style:none;margin:0;padding:0;}}
+.sf-col li{{margin-bottom:9px;}}
+.sf-col a{{color:#cbd5e1;text-decoration:none;font-weight:500;border-bottom:1px dotted rgba(203,213,225,0.3);transition:color 0.15s;}}
+.sf-col a:hover{{color:var(--gold);border-bottom-color:var(--gold);}}
+.sf-emoji{{display:inline-block;width:1.6em;text-align:center;}}
+.sf-note{{color:#64748b;font-size:0.88em;margin-top:10px;}}
+.sf-band{{background:rgba(255,255,255,0.03);border-top:1px solid rgba(212,175,55,0.12);padding:15px 0;}}
+.sf-band strong{{color:var(--gold);font-weight:800;}}
+.sf-band a{{color:var(--gold);text-decoration:none;font-weight:600;}}
+.sf-band a:hover{{text-decoration:underline;}}
+.sf-bottom{{border-top:1px solid rgba(212,175,55,0.15);margin-top:2px;padding:18px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;}}
+.sf-legal{{color:#64748b;font-size:0.9em;}}
+.sf-legal a{{color:#94a3b8;text-decoration:none;}}
+.sf-legal a:hover{{color:var(--gold);}}
+@media (max-width: 900px){{.sf-grid{{grid-template-columns:1fr 1fr;}}}}
+@media (max-width: 600px){{.sf-grid{{grid-template-columns:1fr;}}.sf-bottom{{flex-direction:column;text-align:center;}}}}
+
+</style>
 <footer class="saurus-footer">
-    <div class="footer-line full-name">
-        <strong style="color:#d4af37;">SAURUS</strong> — Staphylococcus aureus Unified Resource for Universal Surveillance
+  <div class="sf-wrap">
+    <div class="sf-grid">
+      <div class="sf-col">
+        <div class="sf-logo">SAURUS</div>
+        <div class="sf-fullname">Staphylococcus aureus Unified Resource for Universal Surveillance</div>
+        <p class="sf-mission">Over 134,000 publicly sequenced <em>S. aureus</em> genomes — every major typing scheme and a curated gene-annotation layer, queryable from your browser or terminal.</p>
+        <p class="sf-affil">Brown Beckley · University of Ghana Medical School<br>Department of Medical Biochemistry, Accra, Ghana</p>
+        <a class="sf-star" href="https://github.com/bbeckley-hub/saurus">⭐ Star the SAURUS repo</a>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Tools &amp; Pipelines</div>
+        <ul>
+          <li><a href="https://saurus-db.org/">SAURUS web resource</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus-cli">saurus-cli</a> — the command-line interface</li>
+          <li><a href="https://github.com/bbeckley-hub/staphscope-typing-tool">StaphScope</a> — HPC typing pipeline</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-cli">ARGUS-CLI</a> — ESKAPEE-wide accessions</li>
+          <li><a href="https://github.com/bbeckley-hub/EcoliTyper">EcoliTyper</a> · <a href="https://github.com/bbeckley-hub/acinetoscope">AcinetoScope</a></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Data Sources &amp; Schema</div>
+        <ul>
+          <li><a href="https://github.com/bbeckley-hub/argus-data">argus-data</a> — data bundle v1.1.0</li>
+          <li><a href="https://github.com/bbeckley-hub/argus-code">argus-code</a> — pipeline &amp; site generators</li>
+          <li><a href="https://pubmlst.org/organisms/staphylococcus-aureus">PubMLST</a> — MLST &amp; clonal complexes</li>
+          <li><a href="https://spa.ridom.de/">SpaServer (Ridom)</a> — spa types</li>
+          <li><a href="https://cge.food.dtu.dk/services/SCCmecFinder/">CGE SCCmecFinder</a> · <a href="https://github.com/rpetit3/sccmec">RPet</a> — SCCmec</li>
+          <li><a href="https://github.com/VishnuRaghuram94/AgrVATE">AgrVATE</a> — agr typing</li>
+          <li>Gene annotations: Shelenkov et al. (2025)</li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">ARGUS Family</div>
+        <ul>
+          <li><a href="https://argus-db.org/">argus-db.org</a> — the ARGUS umbrella</li>
+          <li><a href="https://argus-db.org/eclipse/">ECLIPSE</a> — <em>E. coli</em></li>
+          <li><a href="https://argus-db.org/abyss/">ABYSS</a> — <em>A. baumannii</em></li>
+          <li><a href="https://argus-db.org/kleos/">KLEOS</a> — <em>K. pneumoniae</em></li>
+          <li><a href="https://argus-db.org/pseuda/">PSEUDA</a> — <em>P. aeruginosa</em></li>
+          <li><a href="https://argus-db.org/empire/">EMPIRE</a> — <em>E. faecium</em></li>
+          <li><a href="https://argus-db.org/entropy/">ENTROPY</a> — <em>Enterobacter</em></li>
+        </ul>
+      </div>
+      <div class="sf-col">
+        <div class="sf-head">Cite &amp; Contact</div>
+        <ul>
+          <li><a href="https://doi.org/10.5281/zenodo.24599839">saurus-cli on Zenodo</a></li>
+          <li><a href="https://doi.org/10.5281/zenodo.24568725">Data bundle v1.1.0 on Zenodo</a></li>
+          <li><a href="mailto:brownbeckley94@gmail.com">brownbeckley94@gmail.com</a></li>
+          <li><a href="https://github.com/bbeckley-hub/saurus/issues">Report an issue</a></li>
+          <li><a href="manual.html">CLI manual</a> · <a href="about.html">About</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer-line">
-        University of Ghana Medical School · Department of Medical Biochemistry · MIT License
+<div class="sf-band"><strong>Acknowledgements</strong> — The authors wish to acknowledge the University of Ghana for providing the computing resource for this work. Typing was performed on the <a href="https://www.waccbip.org/research/scientific-technology-systems/high-performance-computing">WACCBIP High-Performance Computing facility (cluster Zuputo)</a>. Genome assemblies and metadata were retrieved from NCBI (GenBank/RefSeq).</div>
+    <div class="sf-band"><strong>Funding</strong> — SAURUS is an independent, unfunded project, developed and maintained by a single author.</div>
+    <div class="sf-bottom">
+      <span class="sf-legal">© 2026 Brown Beckley · <a href="https://github.com/bbeckley-hub/saurus/blob/main/LICENSE">MIT License</a></span>
+      <span class="sf-legal">Data bundle v1.1.0 · Updated {generated}</span>
+      <span class="sf-legal">Web figures may differ slightly from the shipped data bundle.</span>
     </div>
-    <div class="footer-line">
-        <a href="https://github.com/bbeckley-hub/saurus">⭐ Star on GitHub</a> ·
-        <a href="mailto:brownbeckley94@gmail.com">Contact</a> ·
-        Data updated {generated}
-    </div>
-    <div class="footer-line saurus-footer-argus" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(212,175,55,0.15);">
-        <span style="color:#fbbf24;font-weight:800;letter-spacing:1.2px;">👁️ PART OF THE ARGUS FAMILY</span><br>
-        <span style="font-size:0.82em;">Antimicrobial Resistance Genomic Unified Surveillance — one eye, seven ESKAPE pathogens</span>
-    </div>
-    <div class="footer-line" style="font-size:0.82em;line-height:2;max-width:1100px;margin-left:auto;margin-right:auto;">
-        {argus_footer_html}
-    </div>
-    <style>
-        .saurus-footer .af-emoji {{ font-size: 1.1em; }}
-        .saurus-footer .af-planned {{ color: #64748b; }}
-        .saurus-footer .af-planned em {{ color: #64748b; }}
-        @media (max-width: 700px) {{
-            .saurus-footer .saurus-footer-argus + .footer-line span a,
-            .saurus-footer .saurus-footer-argus + .footer-line span {{ display: inline-block; margin: 2px 4px; }}
-        }}
-    </style>
+  </div>
 </footer>
 
 <button class="to-top" id="to-top" aria-label="Back to top" title="Back to top">↑</button>
@@ -1988,6 +2074,7 @@ def build_html(stats, out_path):
 </body>
 </html>'''
 
+    html = apply_christmas_layer(html)
     out_path.write_text(html, encoding="utf-8")
     return out_path
 
